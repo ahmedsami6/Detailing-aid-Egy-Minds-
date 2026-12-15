@@ -256,7 +256,6 @@ td .en,th .en{font-weight:800}
   h1{font-size:30px;margin:4px 0 2px}
   .rule{margin:8px 0 2px}
   .sub{font-size:15px;margin-bottom:12px}
-  .apk-row{margin-bottom:12px}
   .setup{padding:14px 16px;margin-bottom:12px}
   .setup p{margin-bottom:10px;font-size:14px}
   .setup input,.setup select{min-height:42px;padding:8px 12px}
@@ -407,7 +406,7 @@ function logoHTML(cls){return '<div class="logo '+(cls||'')+'"><img src="data:im
 /* ---------- PACK SHOTS (illustrated packs; swap with real photos when sent) ---------- */
 var PACKS=[
  {lines:['GINKONORO'],hi:['Ginkgo Biloba 100 mg'],sub:['Choline · Lecithin','B Complex · D3 · Folic Acid'],form:'30 Film-Coated Tablets',main:'#0e7a5f',dark:'#084c3a',light:'#35b98f',soft:'#e0f2ea',motif:'brain'},
- {lines:['GINKONORO','PLUS'],hi:['Citicoline 300 mg','Ginkgo EGb 761 · 50 mg'],sub:['Focus & Clarity'],form:'30 Hard Gelatin Capsules',main:'#5b3ea8',dark:'#3a2570',light:'#8a68dd',soft:'#ece5fb',motif:'bolt'},
+ {lines:['GINKONORO','PLUS'],hi:['Citicoline 300 mg','Ginkgo biloba 50 mg'],sub:['Focus & Clarity'],form:'30 Hard Gelatin Capsules',main:'#5b3ea8',dark:'#3a2570',light:'#8a68dd',soft:'#ece5fb',motif:'bolt'},
  {lines:['DATRINI'],hi:['Vitamin D3 4000 IU','Vitamin C 250 mg'],sub:['+ Calcium Phosphate 150 mg'],form:'30 Tablets',main:'#c26a00',dark:'#8a4a00',light:'#eda63a',soft:'#fdeed3',motif:'sun'},
  {lines:['CARNITI','Q10-B5'],hi:['L-Carnitine 1000 mg','Coenzyme Q10 100 mg'],sub:['+ Vitamin B5 5 mg','Strawberry Flavor'],form:'Syrup · 10 ml Once Daily',main:'#b4232e',dark:'#7d1420',light:'#e0525e',soft:'#fbe3e5',motif:'bolt',bottle:true}
 ];
@@ -489,18 +488,18 @@ var P=[
 },
 {
  name:'GINKONORO PLUS', slogan:'Empower Your Focus, Elevate Your Clarity', color:'#178a3c', grad:'linear-gradient(135deg,#0d5c27,#23a84c)',
- formula:'<b>Citicoline 300 mg</b> + <b>Ginkgo Biloba EGb 761 — 50 mg</b>',
+ formula:'<b>Citicoline 300 mg</b> + <b>Ginkgo biloba 50 mg</b>',
  dose:'1–2 capsules daily · 30 hard gelatin capsules',
- pills:['Citicoline 300 mg','Ginkgo Biloba EGb 761 · 50 mg'],
+ pills:['Citicoline 300 mg','Ginkgo biloba 50 mg'],
  problem:{h:'When Focus Falls, Work and Life Fall With It',lead:'Poor attention, memory and cognition — especially with ageing or after cerebrovascular problems.',items:['Poor focus and attention','Memory impairment','Mild cognitive impairment','Mild dementia (support, per brochure)','Impulsivity and reduced psychomotor performance']},
- moa:{h:'Two That Complete Each Other: Citicoline + EGb 761',flow:['Neuro-protection','Antioxidant','Neuronal plasticity','Memory & attention'],
-  cards:[['brain','Ginkgo EGb 761','Neuro-protection, and protection against ischemic neuronal death.'],
+ moa:{h:'Two That Complete Each Other: Citicoline + Ginkgo biloba',flow:['Neuro-protection','Antioxidant','Neuronal plasticity','Memory & attention'],
+  cards:[['brain','Ginkgo biloba','Neuro-protection, and protection against ischemic neuronal death.'],
   ['shield','Antioxidant','Free-radical scavenger that preserves brain receptors that decline with age.'],
   ['bolt','Neuronal plasticity','Enhances neuronal plasticity and improves memory, psychomotor performance and attention, and reduces impulsivity.'],
   ['drop','Citicoline 300 mg','Significantly reduced the oxidative-stress marker '+E('MDA')+' in the study cited in the brochure ('+E('n=20, P=0.001')+').']]},
- benefits:{h:'Why Plus?',items:['<b>Citicoline 300 mg</b> — a real therapeutic strength, not a token dose','Ginkgo as the standardised, studied <b>EGb 761</b> extract','A dual formula for focus and mental clarity','1–2 capsules — flexible dosing by patient condition']},
- close:{q:'for your next patient with memory and concentration complaints, would you consider Ginkonoro Plus?',qar:'يا دكتور، المريض الجاي اللي يشتكي من الذاكرة والتركيز، تجرب معاه Ginkonoro Plus؟',targets:['Neurology','Psychiatry','Internal Medicine','GP'],take:'“Ginkonoro Plus: Citicoline 300 + EGb 761 — stronger focus, higher clarity.”'},
- notes:['افتح بالشعار Empower Your Focus. وضح الفرق عن Ginkonoro العادي: ده Citicoline + EGb 761 للتركيز والوضوح.','اسأل: مريض القصور الإدراكي البسيط أو ضعف الانتباه، بتفضّل Citicoline ولا Ginkgo؟ هنا الاتنين مع بعض.','ركّز على رقم MDA وP=0.001 لو الدكتور بيحب الأرقام، وعلى EGb 761 كصورة قياسية مدروسة.','الرسالة: 300 mg Citicoline تركيز حقيقي + مرونة ١–٢ كبسولة.','اقفل: جرّبه مع مريض ضعف تركيز أو ذاكرة، ١–٢ كبسولة يوميًا.']
+ benefits:{h:'Why Plus?',items:['<b>Citicoline 300 mg</b> — a real therapeutic strength, not a token dose','<b>Ginkgo biloba 50 mg</b> — combined with Citicoline in one capsule','A dual formula for focus and mental clarity','1–2 capsules — flexible dosing by patient condition']},
+ close:{q:'for your next patient with memory and concentration complaints, would you consider Ginkonoro Plus?',qar:'يا دكتور، المريض الجاي اللي يشتكي من الذاكرة والتركيز، تجرب معاه Ginkonoro Plus؟',targets:['Neurology','Psychiatry','Internal Medicine','GP'],take:'“Ginkonoro Plus: Citicoline 300 + Ginkgo biloba 50 — stronger focus, higher clarity.”'},
+ notes:['افتح بالشعار Empower Your Focus. وضح الفرق عن Ginkonoro العادي: ده Citicoline + Ginkgo biloba للتركيز والوضوح.','اسأل: مريض القصور الإدراكي البسيط أو ضعف الانتباه، بتفضّل Citicoline ولا Ginkgo؟ هنا الاتنين مع بعض.','ركّز على رقم MDA وP=0.001 لو الدكتور بيحب الأرقام.','الرسالة: 300 mg Citicoline تركيز حقيقي + مرونة ١–٢ كبسولة.','اقفل: جرّبه مع مريض ضعف تركيز أو ذاكرة، ١–٢ كبسولة يوميًا.']
 },
 {
  name:'DATRINI', slogan:'Vitamin D3 + C + Calcium — Bone & Immune Support', color:'#c26a00', grad:'linear-gradient(135deg,#9a5200,#e8930c)',
