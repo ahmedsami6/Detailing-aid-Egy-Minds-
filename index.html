@@ -59,10 +59,14 @@ html.pseudo-fs .stage{min-height:0;overflow-y:auto}
    already fills the screen, so entering full screen must visibly change the
    layout — chrome bars hide and the slide expands edge to edge. A floating
    Exit button stays reachable to toggle back. */
-#fsChip{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:90;background:rgba(10,37,64,.55);color:#fff;font-family:Archivo,sans-serif;font-weight:800;font-size:13px;letter-spacing:.04em;padding:7px 14px;border-radius:999px;pointer-events:none;backdrop-filter:blur(4px)}
-html.fs-on #fsChip{display:block}
-#fsExit{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));z-index:90;background:rgba(10,37,64,.82);color:#fff;font-weight:900;font-size:15px;padding:10px 18px;border-radius:999px;min-height:44px;box-shadow:0 10px 26px rgba(10,37,64,.35);backdrop-filter:blur(4px)}
-html.fs-on #fsExit{display:block}
+/* No product-name / slide-number chip over the slide: it covered the company
+   logo. The only full-screen chrome is a small exit icon that fades away on
+   its own and reappears briefly on any tap, so it never sits over the logo
+   or the product name during the presentation. */
+#fsExit{display:none;position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));z-index:90;width:40px;height:40px;padding:0;border-radius:50%;background:rgba(10,37,64,.55);color:#fff;font-size:17px;line-height:1;place-items:center;box-shadow:0 6px 18px rgba(10,37,64,.3);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s ease}
+html.fs-on #fsExit{display:grid}
+html.fs-on #fsExit.peek{opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){#fsExit{transition:none}}
 html.fs-on .deckbar,html.fs-on .nav,html.fs-on .topbar{display:none}
 html.fs-on #deck.on{height:100dvh;min-height:0;overflow:hidden}
 html.fs-on .stage{max-width:none;padding:0;min-height:0}
@@ -430,7 +434,7 @@ td .en,th .en{font-weight:800}
 <section id="deck">
   <div class="deckbar">
     <button class="barbtn" onclick="closeDeck()">✕ Products</button>
-    <div class="t" id="deckTitle"></div>
+    <div class="t"></div>
     <button class="barbtn" id="notesBtn" onclick="toggleNotes()" aria-label="ملاحظاتي" title="ملاحظاتي"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14M5 9h14M5 14h9M5 19h6"/></svg></button>
     <button class="barbtn" id="fsDeckBtn" onclick="goFS()" aria-label="Full screen" title="Full screen">⛶</button>
   </div>
@@ -446,8 +450,7 @@ td .en,th .en{font-weight:800}
   </div>
 </section>
 <div id="fsToast" role="status" aria-live="polite"></div>
-<div id="fsChip" aria-hidden="true"></div>
-<button id="fsExit" onclick="goFS()" aria-label="Exit full screen">⛶ Exit Full Screen</button>
+<button id="fsExit" onclick="goFS()" aria-label="Exit full screen" title="Exit full screen">⛶</button>
 
 <script>
 /* Download button: web (https) link only — never inside the installed app.
@@ -726,7 +729,17 @@ if('serviceWorker' in navigator&&window.top===window&&location.protocol.indexOf(
    the old code swallowed that rejection, so the button looked dead. Now any
    block/ignore falls back to an in-page presentation mode with a message,
    and the button label always shows the current state. */
-var pseudoFS=false,fsToastTimer=null;
+var pseudoFS=false,fsToastTimer=null,fsExitTimer=null;
+/* Exit icon peeks for a few seconds, then fades so nothing covers the logo
+   or product name. Any tap brings it back briefly. */
+function peekFsExit(){
+  var b=document.getElementById('fsExit');if(!b)return;
+  b.classList.add('peek');clearTimeout(fsExitTimer);
+  fsExitTimer=setTimeout(function(){b.classList.remove('peek')},3000);
+}
+document.addEventListener('pointerdown',function(){
+  if(document.documentElement.classList.contains('fs-on'))peekFsExit();
+});
 function fsElement(){return document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement||null}
 function fsToast(msg){var t=document.getElementById('fsToast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(fsToastTimer);fsToastTimer=setTimeout(function(){t.classList.remove('on')},5600)}
 function syncFSBtns(){
@@ -735,6 +748,7 @@ function syncFSBtns(){
      both true full screen and the pseudo fallback, so the change is visible
      in landscape too, where the deck already fills the screen. */
   document.documentElement.classList.toggle('fs-on',on);
+  if(on)peekFsExit();
   var h=document.getElementById('fsHomeBtn');if(h)h.textContent=on?'⛶ Exit Full Screen':'⛶ Full Screen';
   var d=document.getElementById('fsDeckBtn');if(d){d.textContent=on?'⛶ Exit':'⛶';d.setAttribute('aria-label',on?'Exit full screen':'Full screen');d.title=on?'Exit full screen':'Full screen'}
   /* Slide height changes when the bars hide/show: refit after layout settles. */
@@ -742,7 +756,7 @@ function syncFSBtns(){
 }
 function enterPseudoFS(){
   pseudoFS=true;document.documentElement.classList.add('pseudo-fs');syncFSBtns();window.scrollTo(0,0);
-  fsToast('Full Screen is on — the bars are hidden and the slide fills the whole screen. Tap “Exit Full Screen” at the top to go back.');
+  fsToast('Full Screen is on — the slide fills the whole screen. Tap the screen, then the small ⛶ icon in the corner, to exit.');
 }
 function exitPseudoFS(){pseudoFS=false;document.documentElement.classList.remove('pseudo-fs');syncFSBtns()}
 function lockLandscape(){
@@ -788,7 +802,6 @@ function startVisit(q){
   gIdx=0;lastDir=1;
   document.getElementById('home').style.display='none';
   document.getElementById('deck').classList.add('on');
-  document.getElementById('deckTitle').textContent=q.length>1?('Visit · '+q.length+' products'):P[q[0]].name;
   render();window.scrollTo(0,0);
 }
 function closeDeck(){document.getElementById('deck').classList.remove('on');document.getElementById('home').style.display='block';window.scrollTo(0,0)}
@@ -865,9 +878,6 @@ function render(){
     if(seg.type==='slide'&&seg.s<5){si.insertAdjacentHTML('beforeend','<div class="slide-foot"><div class="tag">'+P[seg.p].name+' &nbsp;·&nbsp; '+(seg.s+1)+' / 6</div></div>')}
   }
   document.getElementById('progFill').style.width=((gIdx+1)/segs.length*100)+'%';
-  var title=seg.type==='trans'?('Next · '+P[seg.p].name):seg.type==='thanks'?'Thank You':(P[seg.p].name+(queue.length>1?' ('+(queue.indexOf(seg.p)+1)+'/'+queue.length+')':'')+' · Slide '+(seg.s+1)+' of 6');
-  document.getElementById('deckTitle').textContent=title;
-  document.getElementById('fsChip').textContent=title;
   document.getElementById('counter').textContent='Slide '+(gIdx+1)+' / '+segs.length;
   document.getElementById('prevBtn').disabled=gIdx===0;
   document.getElementById('nextBtn').disabled=gIdx===segs.length-1;
