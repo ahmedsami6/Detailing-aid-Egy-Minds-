@@ -42,12 +42,8 @@ button{font-family:inherit;cursor:pointer;border:0}
 .logo.sm{padding:0}
 .logo.sm img{height:26px}
 @media(max-width:640px){.logo img{height:34px}.logo.light{padding:6px 10px}.cover-logo .logo img{height:40px}}
-.slide-foot{margin-top:auto;padding-top:16px;display:flex;align-items:center;justify-content:flex-end;gap:12px;position:relative;z-index:1}
 .slide-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;margin-bottom:20px;border-bottom:3px solid var(--co2)}
-.slide-head .pn{font-family:Archivo,sans-serif;font-weight:900;font-size:15px;letter-spacing:.16em;color:var(--acc,#0a2540)}
-.slide-foot .tag{font-family:Archivo,sans-serif;font-weight:700;font-size:11px;letter-spacing:.22em;color:var(--mut)}
 .cover-logo{margin-bottom:auto;padding-bottom:34px}
-.cover-in .slide-foot .tag{color:var(--mut)}
 .fs-btn{background:var(--cograd);color:#fff;font-weight:800;font-size:15px;padding:10px 18px;border-radius:999px;min-height:44px;white-space:nowrap}
 /* Fallback presentation mode when the browser/app blocks true full screen
    (embedded frame, iPhone Safari, Android WebView): fill the viewport in-page. */
@@ -63,7 +59,7 @@ html.pseudo-fs .stage{min-height:0;overflow-y:auto}
    logo. The only full-screen chrome is a small exit icon that fades away on
    its own and reappears briefly on any tap, so it never sits over the logo
    or the product name during the presentation. */
-#fsExit{display:none;position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));z-index:90;width:40px;height:40px;padding:0;border-radius:50%;background:rgba(10,37,64,.55);color:#fff;font-size:17px;line-height:1;place-items:center;box-shadow:0 6px 18px rgba(10,37,64,.3);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s ease}
+#fsExit{display:none;position:fixed;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));right:calc(10px + env(safe-area-inset-right,0px));z-index:90;width:36px;height:36px;padding:0;border-radius:50%;background:rgba(10,37,64,.42);color:#fff;font-size:17px;line-height:1;place-items:center;box-shadow:0 6px 18px rgba(10,37,64,.3);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s ease}
 html.fs-on #fsExit{display:grid}
 html.fs-on #fsExit.peek{opacity:1;pointer-events:auto}
 @media(prefers-reduced-motion:reduce){#fsExit{transition:none}}
@@ -72,6 +68,7 @@ html.fs-on #deck.on{height:100dvh;min-height:0;overflow:hidden}
 html.fs-on .stage{max-width:none;padding:0;min-height:0}
 html.fs-on .slide{border-radius:0;box-shadow:none;min-height:0}
 html.fs-on #home{max-width:none}
+html.fs-on .cover-in{justify-content:flex-start}
 #fsToast{position:fixed;left:50%;bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,14px);z-index:80;background:var(--navy);color:#fff;font-weight:800;font-size:15.5px;line-height:1.55;text-align:center;padding:14px 20px;border-radius:16px;box-shadow:0 18px 44px rgba(10,37,64,.4);max-width:min(92vw,560px);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
 #fsToast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){#fsToast{transition:none}}
@@ -277,14 +274,12 @@ td .en,th .en{font-weight:800}
 .dot{width:26px;height:36px;background:transparent;padding:0;position:relative;color:#c3d3de;flex:0 0 auto}
 .dot::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:99px;background:currentColor}
 .dot.on{width:42px}.dot.on::after{width:32px}
-.counter{font-weight:900;color:var(--mut);font-size:15px;white-space:nowrap}
 @media(max-width:640px){
   .grid{grid-template-columns:1fr}
   th,td{padding:10px 8px;font-size:14.5px}
   thead th{font-size:15px}
   .flow .arr{display:none}
   .flow .step{flex:1 1 42%}
-  .counter{display:none}
   .dots{gap:0}
   .navbtn{white-space:nowrap;padding:14px 18px;font-size:17px}
   .deckbar .t{font-size:13.5px;letter-spacing:0}
@@ -325,7 +320,6 @@ td .en,th .en{font-weight:800}
   #deck.on{height:100dvh;min-height:0;overflow:hidden}
   .deckbar{flex:0 0 auto;padding:6px 12px}
   .deckbar .t{font-size:16px}
-  .counter{display:block;background:#fff;color:var(--navy);border-radius:999px;padding:7px 14px;font-size:15px;box-shadow:0 4px 14px rgba(10,37,64,.12)}
   .barbtn{min-height:36px;padding:6px 12px;font-size:14px}
   .stage{flex:1;min-height:0;max-width:none;padding:8px 12px 4px}
   .slide{min-height:0;overflow:hidden}
@@ -337,8 +331,7 @@ td .en,th .en{font-weight:800}
   .kicker{font-size:11px;margin-bottom:4px}
   .slide-head{padding-bottom:8px;margin-bottom:10px}
   .logo.sm img{height:20px}
-  .slide-foot{padding-top:10px}
-  .cover-in{padding:16px 28px}
+    .cover-in{padding:16px 28px}
   .cover-logo{padding-bottom:10px}
   .cover-logo .logo img{height:34px}
   .greet{font-size:17px;margin-bottom:8px}
@@ -445,12 +438,11 @@ td .en,th .en{font-weight:800}
   <div class="nav">
     <button class="navbtn" id="prevBtn" onclick="move(-1)">← Previous</button>
     <div class="prog" id="prog" onclick="progJump(event)" aria-label="Visit progress"><div class="track"><div class="fill" id="progFill"></div></div></div>
-    <div class="counter" id="counter"></div>
     <button class="navbtn next" id="nextBtn" onclick="move(1)">Next →</button>
   </div>
 </section>
 <div id="fsToast" role="status" aria-live="polite"></div>
-<button id="fsExit" onclick="goFS()" aria-label="Exit full screen" title="Exit full screen">⛶</button>
+<button id="fsExit" onclick="goFS()" aria-label="Exit full screen">⛶</button>
 
 <script>
 /* Download button: web (https) link only — never inside the installed app.
@@ -720,9 +712,13 @@ setTimeout(hideSplash,1400);
 /* Offline support for the standalone installed app (skipped inside embedded previews).
    In the standalone package sw.js sits next to index.html; here it lives under assets/. */
 if('serviceWorker' in navigator&&window.top===window&&location.protocol.indexOf('http')===0){
-  navigator.serviceWorker.register('sw.js').catch(function(){
-    return navigator.serviceWorker.register('data:application/javascript;base64,LyogRGV0YWlsaW5nIEFpZCDigJQgb2ZmbGluZSBjYWNoZS4gSW4gdGhlIHN0YW5kYWxvbmUgcGFja2FnZSwgcGxhY2UgdGhpcyBmaWxlCiAgIG5leHQgdG8gaW5kZXguaHRtbCAoYXBwIHJvb3QpIHNvIGl0cyBzY29wZSBjb3ZlcnMgdGhlIHdob2xlIGFwcC4gKi8KdmFyIENBQ0hFID0gJ2RldGFpbGluZy1haWQtdjQnOwp2YXIgRklMRVMgPSBbCiAgJy4vJywKICAnaW5kZXguaHRtbCcsCiAgJ2Fzc2V0cy9lZ3ktbWluZHMtbG9nby5wbmcnLAogICdhc3NldHMvZWd5LW1pbmRzLWxvZ28tdHJhbnNwYXJlbnQucG5nJywKICAnYXNzZXRzL3BhY2stZ2lua29ub3JvLnBuZycsCiAgJ2Fzc2V0cy9wYWNrLWdpbmtvbm9yby1wbHVzLnBuZycsCiAgJ2Fzc2V0cy9wYWNrLWRhdHJpbmkucG5nJywKICAnYXNzZXRzL3BhY2stY2Fybml0aS1xMTAtYjUucG5nJywKICAnYXNzZXRzL3BhY2stbWVsYXRvc292YS5wbmcnLAogICdhc3NldHMvcGFjay1lZ3ktemluYy1jcmVhbS5wbmcnLAogICdhc3NldHMvaWNvbi0xOTIucG5nJywKICAnYXNzZXRzL2ljb24tNTEyLnBuZycsCiAgJ2Fzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCcKXTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChGSUxFUy5tYXAoZnVuY3Rpb24gKGYpIHsKICAgICAgICByZXR1cm4gYy5hZGQobmV3IFVSTChmLCBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZSkpLmNhdGNoKGZ1bmN0aW9uICgpIHt9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKS50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcihmdW5jdGlvbiAoaykgeyByZXR1cm4gayAhPT0gQ0FDSEU7IH0pCiAgICAgICAgLm1hcChmdW5jdGlvbiAoaykgeyByZXR1cm4gY2FjaGVzLmRlbGV0ZShrKTsgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGZ1bmN0aW9uIChlKSB7CiAgaWYgKGUucmVxdWVzdC5tZXRob2QgIT09ICdHRVQnKSByZXR1cm47CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChlLnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICB2YXIgbmV0ID0gZmV0Y2goZS5yZXF1ZXN0KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzICYmIHJlcy5vayAmJiBuZXcgVVJMKGUucmVxdWVzdC51cmwpLm9yaWdpbiA9PT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dChlLnJlcXVlc3QsIGNvcHkpOyB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gaGl0OyB9KTsKICAgICAgcmV0dXJuIGhpdCB8fCBuZXQ7CiAgICB9KQogICk7Cn0pOwo=');
-  }).catch(function(){});
+  var hadController=!!navigator.serviceWorker.controller,swReloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(hadController&&!swReloaded){swReloaded=true;location.reload()}
+  });
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){
+    return navigator.serviceWorker.register('data:application/javascript;base64,LyogRGV0YWlsaW5nIEFpZCDigJQgb2ZmbGluZSBjYWNoZS4gSW4gdGhlIHN0YW5kYWxvbmUgcGFja2FnZSwgcGxhY2UgdGhpcyBmaWxlCiAgIG5leHQgdG8gaW5kZXguaHRtbCAoYXBwIHJvb3QpIHNvIGl0cyBzY29wZSBjb3ZlcnMgdGhlIHdob2xlIGFwcC4gKi8KdmFyIENBQ0hFID0gJ2RldGFpbGluZy1haWQtdjUnOwp2YXIgRklMRVMgPSBbCiAgJy4vJywKICAnaW5kZXguaHRtbCcsCiAgJ2Fzc2V0cy9lZ3ktbWluZHMtbG9nby5wbmcnLAogICdhc3NldHMvZWd5LW1pbmRzLWxvZ28tdHJhbnNwYXJlbnQucG5nJywKICAnYXNzZXRzL3BhY2stZ2lua29ub3JvLnBuZycsCiAgJ2Fzc2V0cy9wYWNrLWdpbmtvbm9yby1wbHVzLnBuZycsCiAgJ2Fzc2V0cy9wYWNrLWRhdHJpbmkucG5nJywKICAnYXNzZXRzL3BhY2stY2Fybml0aS1xMTAtYjUucG5nJywKICAnYXNzZXRzL3BhY2stbWVsYXRvc292YS5wbmcnLAogICdhc3NldHMvcGFjay1lZ3ktemluYy1jcmVhbS5wbmcnLAogICdhc3NldHMvaWNvbi0xOTIucG5nJywKICAnYXNzZXRzL2ljb24tNTEyLnBuZycsCiAgJ2Fzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCcKXTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChGSUxFUy5tYXAoZnVuY3Rpb24gKGYpIHsKICAgICAgICByZXR1cm4gYy5hZGQobmV3IFVSTChmLCBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZSkpLmNhdGNoKGZ1bmN0aW9uICgpIHt9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKS50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcihmdW5jdGlvbiAoaykgeyByZXR1cm4gayAhPT0gQ0FDSEU7IH0pCiAgICAgICAgLm1hcChmdW5jdGlvbiAoaykgeyByZXR1cm4gY2FjaGVzLmRlbGV0ZShrKTsgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGZ1bmN0aW9uIChlKSB7CiAgaWYgKGUucmVxdWVzdC5tZXRob2QgIT09ICdHRVQnKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwoZS5yZXF1ZXN0LnVybCk7CiAgdmFyIGlzUGFnZSA9IGUucmVxdWVzdC5tb2RlID09PSAnbmF2aWdhdGUnIHx8CiAgICB1cmwucGF0aG5hbWUuZW5kc1dpdGgoJy8nKSB8fCB1cmwucGF0aG5hbWUuZW5kc1dpdGgoJ2luZGV4Lmh0bWwnKTsKICBpZiAoaXNQYWdlKSB7CiAgICAvKiBOZXR3b3JrLWZpcnN0IGZvciB0aGUgcGFnZSBpdHNlbGY6IGEgbmV3IHZlcnNpb24gc2hvd3MgaW1tZWRpYXRlbHksCiAgICAgICBuZXZlciBhIHN0YWxlIGNhY2hlZCBzbGlkZS4gQ2FjaGUgaXMgb25seSB0aGUgb2ZmbGluZSBmYWxsYmFjay4gKi8KICAgIGUucmVzcG9uZFdpdGgoCiAgICAgIGZldGNoKGUucmVxdWVzdCkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2sgJiYgdXJsLm9yaWdpbiA9PT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dChlLnJlcXVlc3QsIGNvcHkpOyB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgewogICAgICAgIHJldHVybiBjYWNoZXMubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgICAgfSkKICAgICk7CiAgICByZXR1cm47CiAgfQogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgdmFyIG5ldCA9IGZldGNoKGUucmVxdWVzdCkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2sgJiYgdXJsLm9yaWdpbiA9PT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dChlLnJlcXVlc3QsIGNvcHkpOyB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gaGl0OyB9KTsKICAgICAgcmV0dXJuIGhpdCB8fCBuZXQ7CiAgICB9KQogICk7Cn0pOwo=',{updateViaCache:'none'});
+  }).then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){});
 }
 /* Full screen: try the real Fullscreen API (all vendor prefixes). Embedded
    frames, iPhone Safari and Android WebViews block or silently ignore it —
@@ -749,14 +745,14 @@ function syncFSBtns(){
      in landscape too, where the deck already fills the screen. */
   document.documentElement.classList.toggle('fs-on',on);
   if(on)peekFsExit();
-  var h=document.getElementById('fsHomeBtn');if(h)h.textContent=on?'⛶ Exit Full Screen':'⛶ Full Screen';
-  var d=document.getElementById('fsDeckBtn');if(d){d.textContent=on?'⛶ Exit':'⛶';d.setAttribute('aria-label',on?'Exit full screen':'Full screen');d.title=on?'Exit full screen':'Full screen'}
+  var h=document.getElementById('fsHomeBtn');if(h)h.textContent=on?'⛶':'⛶ Full Screen';
+  var d=document.getElementById('fsDeckBtn');if(d){d.textContent='⛶';d.setAttribute('aria-label',on?'Exit full screen':'Full screen');d.removeAttribute('title')}
   /* Slide height changes when the bars hide/show: refit after layout settles. */
   if(typeof fitSlide==='function'){requestAnimationFrame(fitSlide);setTimeout(fitSlide,80)}
 }
 function enterPseudoFS(){
   pseudoFS=true;document.documentElement.classList.add('pseudo-fs');syncFSBtns();window.scrollTo(0,0);
-  fsToast('Full Screen is on — the slide fills the whole screen. Tap the screen, then the small ⛶ icon in the corner, to exit.');
+  fsToast('Full Screen is on — the slide fills the whole screen. Tap the screen, then the small ⛶ icon at the bottom corner, to exit.');
 }
 function exitPseudoFS(){pseudoFS=false;document.documentElement.classList.remove('pseudo-fs');syncFSBtns()}
 function lockLandscape(){
@@ -874,11 +870,9 @@ function render(){
   var si=document.querySelector('#slide .slide-in');
   if(si){
     if(lastDir<0)si.classList.add('back');
-    if(seg.type==='slide'&&seg.s>0&&seg.s<5)si.insertAdjacentHTML('afterbegin','<div class="slide-head">'+logoHTML('sm')+'<div class="pn" style="color:'+P[seg.p].color+'">'+P[seg.p].name+'</div></div>');
-    if(seg.type==='slide'&&seg.s<5){si.insertAdjacentHTML('beforeend','<div class="slide-foot"><div class="tag">'+P[seg.p].name+' &nbsp;·&nbsp; '+(seg.s+1)+' / 6</div></div>')}
+    if(seg.type==='slide'&&seg.s>0&&seg.s<5)si.insertAdjacentHTML('afterbegin','<div class="slide-head">'+logoHTML('sm')+'</div>');
   }
   document.getElementById('progFill').style.width=((gIdx+1)/segs.length*100)+'%';
-  document.getElementById('counter').textContent='Slide '+(gIdx+1)+' / '+segs.length;
   document.getElementById('prevBtn').disabled=gIdx===0;
   document.getElementById('nextBtn').disabled=gIdx===segs.length-1;
   document.getElementById('nextBtn').textContent=gIdx===segs.length-1?'Last Slide ✓':'Next →';
