@@ -84,6 +84,7 @@ h1{font-family:Archivo,sans-serif;font-size:clamp(30px,5.5vw,52px);font-weight:9
   .cover-pack{order:3;width:min(230px,72vw);align-self:center;margin:8px auto 10px}
   .cover-main .pills{order:4}
   .cover-dose{order:5;margin-top:16px}
+  .price-badge{order:6}
   .pill{font-size:14.5px;padding:7px 13px}
   .cover-logo{padding-bottom:14px}
 }
@@ -184,6 +185,12 @@ h2{font-family:Archivo,sans-serif;font-size:clamp(27px,4.6vw,44px);font-weight:9
 .pill{background:#fff;border:2px solid var(--acc,#0e9bb5);color:var(--navy);font-weight:800;font-size:clamp(16px,2.6vw,21px);padding:10px 18px;border-radius:999px;font-family:Archivo,sans-serif;cursor:pointer;transition:background .18s,color .18s,transform .18s}
 .pill.on{background:var(--acc,#0e9bb5);color:#fff;transform:scale(1.04)}
 .cover-dose{margin-top:26px;font-size:clamp(17px,2.8vw,22px);font-weight:800;background:var(--acc,#0a2540);color:#fff;align-self:flex-start;padding:12px 20px;border-radius:14px;line-height:1.5}
+.price-badge{margin-top:14px;display:inline-flex;align-items:center;gap:10px;background:#fff;border:2.5px solid var(--acc,#0e9bb5);color:var(--navy);font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(19px,3vw,26px);padding:11px 20px;border-radius:999px;align-self:flex-start;line-height:1.2}
+.price-badge small{font-size:.62em;font-weight:800;color:var(--mut);letter-spacing:.04em}
+.summary-price{margin:2px 0 18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:color-mix(in srgb,var(--acc,#0e9bb5) 8%,#fff);border:2px solid var(--acc,#0e9bb5);border-radius:16px;padding:16px 20px}
+.summary-price .sp-label{font-family:Archivo,sans-serif;font-size:13px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--acc,#0e9bb5)}
+.summary-price .sp-value{font-family:Archivo,sans-serif;font-size:clamp(26px,4vw,36px);font-weight:900;color:var(--navy);line-height:1}
+.summary-price .sp-pack{font-size:17px;font-weight:800;color:var(--mut)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .mcard{border:2px solid var(--line);border-radius:18px;padding:20px;cursor:pointer;transition:border-color .18s,background .18s,transform .18s,box-shadow .18s,opacity .18s}
 .mcard.active{border-color:var(--acc,#0e9bb5);background:color-mix(in srgb,var(--acc,#0e9bb5) 7%,#fff);transform:translateY(-3px);box-shadow:0 14px 30px rgba(10,37,64,.14)}
@@ -285,6 +292,9 @@ td .en,th .en{font-weight:800}
   .pills{gap:7px}
   .pill{font-size:14px;padding:6px 12px}
   .cover-dose{margin-top:12px;font-size:15px;padding:8px 14px}
+  .price-badge{margin-top:9px;font-size:17px;padding:7px 14px}
+  .summary-price{padding:10px 14px;margin-bottom:10px}
+  .summary-price .sp-value{font-size:24px}
   ul.big{grid-template-columns:1fr 1fr;gap:8px}
   ul.big li{font-size:16px;padding:8px 10px 8px 36px}
   ul.big li::before{left:10px;top:calc(.5em + 8px);width:13px;height:13px}
@@ -475,6 +485,7 @@ var P=[
  name:'GINKONORO', slogan:'The Power To Enhance Your Mind', color:'#9c1f31', grad:'linear-gradient(135deg,#6e1220,#b3273d)',
  formula:'<b>Ginkgo Biloba 100 mg</b> + Choline + Lecithin + Vitamin B Complex + D3 + Folic Acid',
  dose:'One tablet daily for adults · 30 film-coated tablets',
+ price:'170 EGP', pricePack:'30 tablets',
  pills:['Ginkgo Biloba 100 mg','Choline Chloride 20 mg','Lecithin 25 mg','B1 1.3 · B2 1.4 · B6 1.4 mg','B12 2.5 mcg','Vitamin D3 5 mcg','Folic Acid 340 mcg'],
  problem:{h:'When Focus and Memory Start to Slip',lead:'Poor concentration, forgetfulness and mental fatigue — complaints that grow with age, work pressure and poor circulation.',items:['Poor concentration and memory loss','Mental insufficiency','Mental fatigue and exhaustion','Poor circulation','Support in dementia (per brochure)']},
  moa:{h:'How It Works: Nerve-Cell Protection From Several Directions',flow:['Antioxidant','Mitochondrial protection','Anti-inflammatory','Memory support'],
@@ -490,6 +501,7 @@ var P=[
  name:'GINKONORO PLUS', slogan:'Empower Your Focus, Elevate Your Clarity', color:'#178a3c', grad:'linear-gradient(135deg,#0d5c27,#23a84c)',
  formula:'<b>Citicoline 300 mg</b> + <b>Ginkgo biloba 50 mg</b>',
  dose:'1–2 capsules daily · 30 hard gelatin capsules',
+ price:'310 EGP', pricePack:'30 capsules',
  pills:['Citicoline 300 mg','Ginkgo biloba 50 mg'],
  problem:{h:'When Focus Falls, Work and Life Fall With It',lead:'Poor attention, memory and cognition — especially with ageing or after cerebrovascular problems.',items:['Poor focus and attention','Memory impairment','Mild cognitive impairment','Mild dementia (support, per brochure)','Impulsivity and reduced psychomotor performance']},
  moa:{h:'Two That Complete Each Other: Citicoline + Ginkgo biloba',flow:['Neuro-protection','Antioxidant','Neuronal plasticity','Memory & attention'],
@@ -505,6 +517,7 @@ var P=[
  name:'DATRINI', slogan:'Vitamin D3 + C + Calcium — Bone & Immune Support', color:'#c26a00', grad:'linear-gradient(135deg,#9a5200,#e8930c)',
  formula:'<b>Vitamin D3 4000 IU</b> + <b>Vitamin C 250 mg</b> + Calcium Phosphate 150 mg',
  dose:'One tablet daily with food · 30 tablets',
+ price:'130 EGP', pricePack:'30 tablets',
  pills:['Vitamin D3 4000 IU','Vitamin C 250 mg','Calcium Phosphate 150 mg'],
  problem:{h:'Vitamin D Deficiency: A Silent Problem Behind Many Complaints',lead:'Weak bones, weak immunity and recurrent respiratory infections — especially in the elderly, people who stay indoors or work at a desk, and patients recovering after a viral infection.',items:['Vitamin D deficiency and weak bones','Recurrent chest infections','Asthma and COPD patients','Elderly patients with little sun exposure','Recovery period after a viral infection']},
  moa:{h:'A Trio That Works Together: D3 + C + Calcium',flow:['Correct the deficiency','Stronger immunity','Stronger bones'],
@@ -631,7 +644,7 @@ function renderNotes(){
   var note='';
   if(seg.type==='trans')note='انتقل للمنتج اللي بعده بهدوء: «واسمح لي أعرض على حضرتك منتج تاني بيكمل الصورة».';
   else if(seg.type==='slide'&&seg.s<4)note=P[seg.p].notes[seg.s];
-  else if(seg.type==='slide'&&seg.s===4)note='لخّص بسرعة: صورة المريض المناسب والجرعة، وبعدين انتقل لسلايد سؤال القفل لوحده.';
+  else if(seg.type==='slide'&&seg.s===4)note='لخّص بسرعة: صورة المريض المناسب والجرعة'+(P[seg.p].price?'، وقول السعر بوضوح: '+P[seg.p].pricePack+' بـ '+P[seg.p].price:'')+'، وبعدين انتقل لسلايد سؤال القفل لوحده.';
   else if(seg.type==='slide'&&seg.s===5){
     var next=segs[gIdx+1];
     note='اسأل سؤال القفل بالعربي بصيغتك انت: «'+P[seg.p].close.qar+'» واسكت ثانيتين كاملين وخلي الدكتور هو اللي يرد، ما تملاش الصمت. '+
@@ -651,7 +664,7 @@ function slideHTML(p,i){
   if(i===0)return '<div class="slide-in cover-in" style="--acc:'+acc+';background:linear-gradient(135deg,#fff 52%,#e3f0f6)">'+
     '<div class="cover-logo">'+logoHTML('light')+'</div>'+greetHTML()+'<div class="cover-main"><div class="cover-text"><div class="cover-name">'+p.name+'</div><div class="cover-slogan">'+p.slogan+'</div>'+
     '<div class="pills">'+p.pills.map(function(x){return '<button type="button" class="pill" onclick="this.classList.toggle(\'on\')">'+x+'</button>'}).join('')+'</div>'+
-    '<div class="cover-dose">'+p.dose+'</div></div><div class="pack cover-pack">'+packHTML(cur,'c')+'</div></div></div>';
+    '<div class="cover-dose">'+p.dose+'</div>'+(p.price?'<div class="price-badge">'+p.price+' <small>· '+p.pricePack+'</small></div>':'')+'</div><div class="pack cover-pack">'+packHTML(cur,'c')+'</div></div></div>';
   var head=function(k,h){return '<div class="kicker" style="color:'+acc+'">'+k+'</div><h2>'+h+'</h2>'};
   if(i===1)return '<div class="slide-in" style="--acc:'+acc+'">'+head('The Problem',p.problem.h)+'<p class="lead">'+p.problem.lead+'</p><ul class="big">'+p.problem.items.map(function(x){return '<li onclick="this.classList.toggle(\'on\')">'+x+'</li>'}).join('')+'</ul></div>';
   if(i===2){
@@ -663,7 +676,7 @@ function slideHTML(p,i){
   }
   if(i===3)return '<div class="slide-in" style="--acc:'+acc+'">'+head('Key Benefits',p.benefits.h)+'<ul class="big">'+p.benefits.items.map(function(x){return '<li onclick="this.classList.toggle(\'on\')">'+x+'</li>'}).join('')+'</ul><div class="takeaway"><div class="box" style="background:'+acc+'">'+p.formula.replace(/<[^>]+>/g,'')+'<br><span style="font-size:.72em;font-weight:800">'+p.dose+'</span></div></div></div>';
   if(i===4)return '<div class="slide-in" style="--acc:'+acc+'">'+head('Summary &amp; Dosage','Who Is the Right Patient?')+
-    '<p class="lead">'+p.dose+'</p><div class="kicker" style="color:'+acc+'">Right Patient Profile</div><div class="targets">'+
+    '<p class="lead">'+p.dose+'</p>'+(p.price?'<div class="summary-price"><span class="sp-label">Price</span><span class="sp-value">'+p.price+'</span><span class="sp-pack">'+p.pricePack+'</span></div>':'')+'<div class="kicker" style="color:'+acc+'">Right Patient Profile</div><div class="targets">'+
     p.close.patients.map(function(t){return '<span class="target">'+t+'</span>'}).join('')+'</div>'+
     '<div class="takeaway"><div class="box" style="background:'+p.grad+'">'+p.close.take+'</div></div>'+
     '<p class="note">Claims and figures are taken from the EGY MINDS brochures.</p></div>';
