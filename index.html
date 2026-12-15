@@ -48,6 +48,11 @@ button{font-family:inherit;cursor:pointer;border:0}
 .cover-logo{margin-bottom:auto;padding-bottom:34px}
 .cover-in .slide-foot .tag{color:var(--mut)}
 .fs-btn{background:var(--cograd);color:#fff;font-weight:800;font-size:15px;padding:10px 18px;border-radius:999px;min-height:44px;white-space:nowrap}
+.apk-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:-8px 0 20px}
+.apk-btn{display:inline-flex;align-items:center;gap:9px;background:#fff;color:var(--navy);border:2px solid var(--co);font-weight:900;font-size:15.5px;padding:10px 18px;border-radius:999px;min-height:48px;text-decoration:none;box-shadow:0 6px 18px rgba(10,37,64,.10)}
+.apk-btn:active{transform:scale(.98)}
+.apk-btn svg{flex:0 0 auto;color:var(--co2)}
+.apk-note{font-size:14px;font-weight:700;color:var(--mut);line-height:1.45}
 h1{font-family:Archivo,sans-serif;font-size:clamp(30px,5.5vw,52px);font-weight:900;line-height:1.12;margin:10px 0 4px;color:var(--navy);letter-spacing:-.01em}
 .rule{height:6px;width:120px;border-radius:99px;background:var(--cograd);margin:14px 0 4px}
 .sub{font-size:clamp(16px,2.4vw,20px);color:var(--mut);font-weight:700;margin:0 0 22px;line-height:1.5}
@@ -244,6 +249,10 @@ td .en,th .en{font-weight:800}
   </div>
   <h1>Select a Product</h1><div class="rule"></div>
   <p class="sub">Four products — five slides each. Start one product, or add several to one visit.</p>
+  <div class="apk-row">
+    <a class="apk-btn" href="./Detailing-Aid.apk" download="Detailing-Aid.apk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>Download Android App (APK)</a>
+    <span class="apk-note">Install it on your phone to use it as an app, even offline.</span>
+  </div>
   <div class="setup" id="setup">
     <h2>Prepare for Your Visit</h2>
     <p>Enter the doctor&rsquo;s name and specialty — the presentation will greet them personally. Optional, and it stays on this device for this visit only.</p>
