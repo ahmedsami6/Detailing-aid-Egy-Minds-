@@ -43,7 +43,17 @@ button{font-family:inherit;cursor:pointer;border:0}
 .logo.sm img{height:26px}
 @media(max-width:640px){.logo img{height:34px}.logo.light{padding:6px 10px}.cover-logo .logo img{height:40px}}
 .slide-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;margin-bottom:20px;border-bottom:3px solid var(--co2)}
-.cover-logo{margin-bottom:auto;padding-bottom:34px}
+.slide-head .logo{flex:0 0 auto}
+.prod-name{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(13px,3.4vw,17px);letter-spacing:.1em;line-height:1.25;text-align:right;min-width:0;color:var(--acc,#0a2540)}
+.slide-foot{margin-top:auto;padding-top:16px;display:flex;justify-content:flex-end;font-family:Archivo,sans-serif;font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--mut);line-height:1.3;text-align:right}
+.slide-foot b{color:var(--acc,#0a2540);font-weight:900}
+.takeaway~.slide-foot{margin-top:14px}
+.cover-in .slide-foot{margin-top:18px}
+.question-in .slide-head{align-self:stretch;width:100%;margin-bottom:auto}
+.question-in .slide-foot{align-self:stretch;width:100%}
+html.fs-on .slide-foot{padding-right:48px}
+.cover-logo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:auto;padding-bottom:34px}
+.cover-logo .logo{flex:0 0 auto}
 .fs-btn{background:var(--cograd);color:#fff;font-weight:800;font-size:15px;padding:10px 18px;border-radius:999px;min-height:44px;white-space:nowrap}
 /* Fallback presentation mode when the browser/app blocks true full screen
    (embedded frame, iPhone Safari, Android WebView): fill the viewport in-page. */
@@ -55,9 +65,10 @@ html.pseudo-fs .stage{min-height:0;overflow-y:auto}
    already fills the screen, so entering full screen must visibly change the
    layout — chrome bars hide and the slide expands edge to edge. A floating
    Exit button stays reachable to toggle back. */
-/* No product-name / slide-number chip over the slide: it covered the company
-   logo. The only full-screen chrome is a small exit icon that fades away on
-   its own and reappears briefly on any tap, so it never sits over the logo
+/* Product name lives in-flow in the slide head next to the company logo and
+   in the slide foot — never as a floating chip over the logo. The only
+   full-screen chrome is a small exit icon (no text) that fades away on its
+   own and reappears briefly on any tap, so it never sits over the logo
    or the product name during the presentation. */
 #fsExit{display:none;position:fixed;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));right:calc(10px + env(safe-area-inset-right,0px));z-index:90;width:36px;height:36px;padding:0;border-radius:50%;background:rgba(10,37,64,.42);color:#fff;font-size:17px;line-height:1;place-items:center;box-shadow:0 6px 18px rgba(10,37,64,.3);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s ease}
 html.fs-on #fsExit{display:grid}
@@ -330,6 +341,9 @@ td .en,th .en{font-weight:800}
   .lead{font-size:16px;margin-bottom:10px}
   .kicker{font-size:11px;margin-bottom:4px}
   .slide-head{padding-bottom:8px;margin-bottom:10px}
+  .prod-name{font-size:13px}
+  .slide-foot{padding-top:8px;font-size:11.5px}
+  .cover-in .slide-foot{margin-top:10px}
   .logo.sm img{height:20px}
     .cover-in{padding:16px 28px}
   .cover-logo{padding-bottom:10px}
@@ -845,7 +859,7 @@ function slideHTML(p,i){
     '<p class="note">Claims and figures are taken from the EGY MINDS brochures.</p></div>';
   if(i===5)return '<div class="slide-in question-in" style="--acc:'+acc+'"><span class="qk">One Question</span>'+
     '<p class="qtext">'+closingQuestion(p)+'</p>'+
-    '<div class="pack">'+packHTML(cur,'q')+'</div><div class="qprod">'+p.name+'</div></div>';
+    '<div class="pack">'+packHTML(cur,'q')+'</div></div>';
   return '';
 }
 function segHTML(seg){
@@ -870,7 +884,16 @@ function render(){
   var si=document.querySelector('#slide .slide-in');
   if(si){
     if(lastDir<0)si.classList.add('back');
-    if(seg.type==='slide'&&seg.s>0&&seg.s<5)si.insertAdjacentHTML('afterbegin','<div class="slide-head">'+logoHTML('sm')+'</div>');
+    if(seg.type==='slide'){
+      var prod=P[seg.p],nameTag='<div class="prod-name">'+prod.name+'</div>';
+      if(seg.s===0){
+        var cl=si.querySelector('.cover-logo');
+        if(cl)cl.insertAdjacentHTML('beforeend',nameTag);
+      }else{
+        si.insertAdjacentHTML('afterbegin','<div class="slide-head">'+logoHTML('sm')+nameTag+'</div>');
+      }
+      si.insertAdjacentHTML('beforeend','<div class="slide-foot"><span><b>'+prod.name+'</b> &middot; '+(seg.s+1)+' / 6</span></div>');
+    }
   }
   document.getElementById('progFill').style.width=((gIdx+1)/segs.length*100)+'%';
   document.getElementById('prevBtn').disabled=gIdx===0;
