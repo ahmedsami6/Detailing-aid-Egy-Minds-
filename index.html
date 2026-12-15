@@ -55,6 +55,17 @@ html.pseudo-fs,html.pseudo-fs body{height:100dvh;overflow:hidden}
 html.pseudo-fs #home{position:fixed;inset:0;z-index:45;overflow-y:auto;margin:0 auto}
 html.pseudo-fs #deck.on{position:fixed;inset:0;z-index:45;background:var(--bg);height:100dvh;min-height:0;overflow:hidden}
 html.pseudo-fs .stage{min-height:0;overflow-y:auto}
+/* Immersive presentation (true full screen OR pseudo): in landscape the deck
+   already fills the screen, so entering full screen must visibly change the
+   layout — chrome bars hide and the slide expands edge to edge. A floating
+   Exit button stays reachable to toggle back. */
+#fsExit{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));z-index:90;background:rgba(10,37,64,.82);color:#fff;font-weight:900;font-size:15px;padding:10px 18px;border-radius:999px;min-height:44px;box-shadow:0 10px 26px rgba(10,37,64,.35);backdrop-filter:blur(4px)}
+html.fs-on #fsExit{display:block}
+html.fs-on .deckbar,html.fs-on .nav,html.fs-on .topbar{display:none}
+html.fs-on #deck.on{height:100dvh;min-height:0;overflow:hidden}
+html.fs-on .stage{max-width:none;padding:0;min-height:0}
+html.fs-on .slide{border-radius:0;box-shadow:none;min-height:0}
+html.fs-on #home{max-width:none}
 #fsToast{position:fixed;left:50%;bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,14px);z-index:80;background:var(--navy);color:#fff;font-weight:800;font-size:15.5px;line-height:1.55;text-align:center;padding:14px 20px;border-radius:16px;box-shadow:0 18px 44px rgba(10,37,64,.4);max-width:min(92vw,560px);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
 #fsToast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){#fsToast{transition:none}}
@@ -423,6 +434,7 @@ td .en,th .en{font-weight:800}
   </div>
 </section>
 <div id="fsToast" role="status" aria-live="polite"></div>
+<button id="fsExit" onclick="goFS()" aria-label="Exit full screen">⛶ Exit Full Screen</button>
 
 <script>
 /* Download button: web (https) link only — never inside the installed app.
@@ -706,19 +718,18 @@ function fsElement(){return document.fullscreenElement||document.webkitFullscree
 function fsToast(msg){var t=document.getElementById('fsToast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(fsToastTimer);fsToastTimer=setTimeout(function(){t.classList.remove('on')},5600)}
 function syncFSBtns(){
   var on=!!fsElement()||pseudoFS;
+  /* fs-on drives the immersive layout (bars hidden, slide edge to edge) for
+     both true full screen and the pseudo fallback, so the change is visible
+     in landscape too, where the deck already fills the screen. */
+  document.documentElement.classList.toggle('fs-on',on);
   var h=document.getElementById('fsHomeBtn');if(h)h.textContent=on?'⛶ Exit Full Screen':'⛶ Full Screen';
-  var d=document.getElementById('fsDeckBtn');if(d){d.setAttribute('aria-label',on?'Exit full screen':'Full screen');d.title=on?'Exit full screen':'Full screen'}
-}
-function isAppMode(){
-  var ua=navigator.userAgent||'';
-  return location.protocol==='file:'||/; wv[;)]/.test(ua)||navigator.standalone===true||
-    (window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches));
+  var d=document.getElementById('fsDeckBtn');if(d){d.textContent=on?'⛶ Exit':'⛶';d.setAttribute('aria-label',on?'Exit full screen':'Full screen');d.title=on?'Exit full screen':'Full screen'}
+  /* Slide height changes when the bars hide/show: refit after layout settles. */
+  if(typeof fitSlide==='function'){requestAnimationFrame(fitSlide);setTimeout(fitSlide,80)}
 }
 function enterPseudoFS(){
   pseudoFS=true;document.documentElement.classList.add('pseudo-fs');syncFSBtns();window.scrollTo(0,0);
-  fsToast(isAppMode()
-    ?'Presentation mode is on — the app already fills your screen. Tap “Exit Full Screen” to go back.'
-    :'This browser blocked true full screen, so presentation mode is on. Rotate your phone sideways for the full slide, or open the link in Chrome / install the app for true full screen.');
+  fsToast('Full Screen is on — the bars are hidden and the slide fills the whole screen. Tap “Exit Full Screen” at the top to go back.');
 }
 function exitPseudoFS(){pseudoFS=false;document.documentElement.classList.remove('pseudo-fs');syncFSBtns()}
 function lockLandscape(){
