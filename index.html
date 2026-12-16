@@ -429,7 +429,7 @@ td .en,th .en{font-weight:800}
       <label>Specialty<select id="docSpec">
         <option value="">Select specialty</option>
         <option>Neurology</option><option>Neurosurgery</option><option>Neuropedia</option><option>Psychiatry</option><option>Internal Medicine</option>
-        <option>Geriatrics</option><option>Orthopedics</option><option>Chest</option><option>Dermatology</option><option>ENT</option><option>Pediatrics</option><option>GP</option>
+        <option>Geriatrics</option><option>Orthopedics</option><option>Chest</option><option>Dermatology</option><option>ENT</option><option>Pediatrics</option><option>Gynecology</option><option>GP</option>
       </select></label>
       <label>Clinic / Area (optional)<input id="docClinic" type="text" placeholder="e.g. Benha" autocomplete="off"></label>
     </div>
@@ -591,7 +591,17 @@ var P=[
  benefits:{h:'Why Plus?',items:['<b>Citicoline 300 mg</b> — a real therapeutic strength, not a token dose','<b>Ginkgo biloba 50 mg</b> — combined with Citicoline in one capsule','A dual formula for focus and mental clarity','1–2 capsules — flexible dosing by patient condition']},
  rightPatient:'The patient who needs stronger focus and memory — especially after cerebrovascular problems.',
  close:{q:'for your next patient with memory and concentration complaints, would you consider Ginkonoro Plus?',qar:'يا دكتور، المريض الجاي اللي يشتكي من الذاكرة والتركيز، تجرب معاه Ginkonoro Plus؟',patients:['Poor focus & attention','Memory impairment','Mild cognitive impairment','Reduced psychomotor performance'],take:'“Ginkonoro Plus: Citicoline 300 + Ginkgo biloba 50 — stronger focus, higher clarity.”'},
- notes:['افتح بالشعار Empower Your Focus. وضح الفرق عن Ginkonoro العادي: ده Citicoline + Ginkgo biloba للتركيز والوضوح.','اسأل: مريض القصور الإدراكي البسيط أو ضعف الانتباه، بتفضّل Citicoline ولا Ginkgo؟ هنا الاتنين مع بعض.','ركّز على رقم MDA وP=0.001 لو الدكتور بيحب الأرقام.','الرسالة: 300 mg Citicoline تركيز حقيقي + مرونة ١–٢ كبسولة.','اقفل: جرّبه مع مريض ضعف تركيز أو ذاكرة، ١–٢ كبسولة يوميًا.']
+ notes:['افتح بالشعار Empower Your Focus. وضح الفرق عن Ginkonoro العادي: ده Citicoline + Ginkgo biloba للتركيز والوضوح.','اسأل: مريض القصور الإدراكي البسيط أو ضعف الانتباه، بتفضّل Citicoline ولا Ginkgo؟ هنا الاتنين مع بعض.','ركّز على رقم MDA وP=0.001 لو الدكتور بيحب الأرقام.','الرسالة: 300 mg Citicoline تركيز حقيقي + مرونة ١–٢ كبسولة.','اقفل: جرّبه مع مريض ضعف تركيز أو ذاكرة، ١–٢ كبسولة يوميًا.'],
+ specTalk:{
+  'Neurology':{notes:['دكتور مخ وأعصاب: افتح بالقصور الإدراكي على طول. قول: Ginkonoro Plus فيه Citicoline 300 mg مع Ginkgo biloba 50 mg، من ١–٢ كبسولة يوميًا، 30 كبسولة بـ310 جنيه. ركّز على الذاكرة والانتباه والتركيز، خصوصًا mild cognitive impairment وبعد مشاكل أوعية المخ.','اسأل: مريض القصور الإدراكي البسيط أو ضعف الذاكرة والانتباه والأداء الحركي النفسي بعد مشكلة أوعية مخ، بتفضّل Citicoline ولا Ginkgo؟ هنا الاتنين مع بعض في كبسولة واحدة.','اشرح للمخ والأعصاب: Citicoline بيدعم الحماية العصبية ومرونة الخلايا العصبية وقلل مؤشر الإجهاد التأكسدي MDA في الدراسة المذكورة (n=20, P=0.001)، وGinkgo مضاد أكسدة وبيحمي من موت الخلايا العصبية الإقفاري وبيحسّن الذاكرة والانتباه. وقول بوضوح إنه support جنب العلاج الأساسي، مش بديل لعلاج الجلطة أو الخرف ولا لأدوية السيولة.','الرسالة للمخ والأعصاب: Citicoline 300 تركيز حقيقي + Ginkgo في كبسولة واحدة، ومرونة ١–٢ كبسولة يوميًا حسب حالة المريض.'],
+   summary:'لخّص لدكتور المخ والأعصاب: المريض المناسب قصور إدراكي بسيط أو ضعف ذاكرة وانتباه وتركيز، خصوصًا بعد مشاكل أوعية المخ، كدعم جنب علاجه الأساسي. ١–٢ كبسولة يوميًا، 30 كبسولة بـ310 جنيه، وبعدين انتقل لسلايد سؤال القفل لوحده.',
+   qar:'يا دكتور، المريض الجاي اللي عنده قصور إدراكي بسيط أو ضعف ذاكرة وتركيز بعد مشكلة أوعية مخ، تجرب معاه Ginkonoro Plus كدعم جنب علاجه؟',
+   q:'for your next patient with mild cognitive impairment or memory and attention problems after a cerebrovascular event, would you consider Ginkonoro Plus as supportive therapy?'},
+  'Internal Medicine':{notes:['دكتور باطنة: افتح بالمريض كبير السن أو اللي عنده ضغط وسكر وبيشتكي من النسيان وضعف التركيز. قول: Ginkonoro Plus فيه Citicoline 300 mg مع Ginkgo biloba 50 mg، من ١–٢ كبسولة يوميًا، 30 كبسولة بـ310 جنيه. ووضّح الفرق عن Ginkonoro العادي: ده الأقوى للتركيز والذاكرة.','اسأل: مريضك كبير السن أو اللي عنده عوامل خطورة أوعية وبيشتكي من الذاكرة والتركيز، بتكتب له إيه؟ وإمتى بتحوّله مخ وأعصاب؟','اشرح للباطنة: Citicoline بيدعم الحماية العصبية ومرونة الخلايا العصبية، وGinkgo مضاد أكسدة وبيحسّن الذاكرة والانتباه والأداء الحركي النفسي. وقول بوضوح إنه support للتركيز والذاكرة، مش علاج للضغط أو السكر ولا بديل لضبطهم، ومش علاج للخرف، ولو فيه تدهور سريع أو أعراض مقلقة يبقى التحويل لمخ وأعصاب هو الأساس.','الرسالة للباطنة: كبسولة واحدة بتجمع Citicoline 300 وGinkgo لدعم ذاكرة وتركيز كبار السن ومرضى عوامل خطورة الأوعية، ١–٢ كبسولة يوميًا والتزام سهل.'],
+   summary:'لخّص لدكتور الباطنة: المريض المناسب كبير السن أو عنده عوامل خطورة أوعية وبيشتكي من نسيان وضعف تركيز، مع ضبط الضغط والسكر كأساس. ١–٢ كبسولة يوميًا، 30 كبسولة بـ310 جنيه، وبعدين انتقل لسلايد سؤال القفل لوحده.',
+   qar:'يا دكتور، المريض الجاي كبير السن أو اللي عنده عوامل خطورة أوعية وبيشتكي من الذاكرة والتركيز، تجرب معاه Ginkonoro Plus؟',
+   q:'for your next elderly patient, or a patient with vascular risk factors, complaining of memory and concentration problems, would you consider Ginkonoro Plus?'}
+ }
 },
 {
  name:'DATRINI', slogan:'Vitamin D3 + C + Calcium — Bone & Immune Support', color:'#c26a00', grad:'linear-gradient(135deg,#9a5200,#e8930c)',
@@ -623,7 +633,11 @@ var P=[
   'Chest':{notes:['دكتور صدر: افتح بالبرد والالتهابات التنفسية المتكررة وضعف المناعة ونقص Vitamin D، خصوصًا اللي مستواه قليل أوي. قول: Datrini support للمناعة التنفسية، مش علاج للبرد ولا بديل للمضاد الحيوي، قرص واحد يوميًا مع الأكل، 30 قرص بـ130 جنيه.','اسأل: مريض الالتهابات التنفسية المتكررة أو COPD أو الربو، فكرت في مستوى Vitamin D عنده؟ خصوصًا لو قليل أوي.','اشرح للصدر: D3 بيصحح النقص وبيدعم المناعة الفطرية LL-37، وC مضاد أكسدة. الأرقام هي سلاحك: ‎-70%‎ عند النقص الشديد، ‎-37%‎ ربو، ‎-45%‎ COPD. وقول بوضوح إنه support وتصحيح نقص، مش علاج ولا بديل للمضاد الحيوي أو التطعيم، والكالسيوم للعظم بس.','الرسالة للصدر: تصحيح نقص D بيدعم المناعة التنفسية وبيساعد في تقليل تكرار الالتهابات، قرص واحد يوميًا مع الأكل. متقولش إنه بيعالج البرد أو الالتهاب الرئوي.'],
    summary:'لخّص لدكتور الصدر: المريض المناسب التهابات تنفسية متكررة وضعف مناعة ونقص Vitamin D، خصوصًا النقص الشديد. ده support مش علاج ولا بديل للمضاد الحيوي. قرص واحد يوميًا مع الأكل، 30 قرص بـ130 جنيه، وبعدين انتقل لسلايد سؤال القفل لوحده.',
    qar:'يا دكتور، المريض الجاي اللي عنده التهابات تنفسية متكررة ونقص فيتامين D، تجرب معاه Datrini كدعم للمناعة التنفسية؟',
-   q:'for your next patient with recurrent respiratory infections and vitamin D deficiency, would you consider Datrini as supportive therapy?'}
+   q:'for your next patient with recurrent respiratory infections and vitamin D deficiency, would you consider Datrini as supportive therapy?'},
+  'Gynecology':{notes:['دكتور نسا: افتح بصحة عظم الستات على طول. قول: Datrini فيه Vitamin D3 4000 مع Calcium وVitamin C، قرص واحد يوميًا مع الأكل، 30 قرص بـ130 جنيه. ركّز على ضعف العظم بعد انقطاع الطمث، ونقص Vitamin D وقلة التعرض للشمس، ودعم المناعة.','اسأل: مريضة بعد انقطاع الطمث عظمها بيضعف، أو عندها نقص Vitamin D وقلة تعرض للشمس، بتكتب لها إيه لدعم العظم؟ ولو حامل أو مرضعة محتاجة دعم D وكالسيوم، بتفضّل إيه؟','اشرح للنسا: D3 بيساعد امتصاص الكالسيوم وبيوازن الكالسيوم والفوسفور وبيدعم تمعدن العظم والمناعة الفطرية LL-37، والكالسيوم شريكه للعظم، وC مضاد أكسدة وبيدعم خلايا المناعة وبيقلل نشاط osteoclast. وقول بوضوح: في الحمل والرضاعة الاستخدام حسب تقدير حضرتك ومستوى Vitamin D وباقي المكملات اللي بتاخدها، عشان D والكالسيوم ميتكرروش، وهو مش بديل للـfolic acid أو مكملات الحمل، ومش علاج للهشاشة لوحده.','الرسالة للنسا: ثلاثي واحد بيدعم عظم الستات خصوصًا بعد انقطاع الطمث، وبيصحح نقص D وبيدعم المناعة، قرص واحد يوميًا مع الأكل. والحمل والرضاعة دايمًا بتقدير الدكتور.'],
+   summary:'لخّص لدكتور النسا: المريضة المناسبة بعد انقطاع الطمث وعظمها ضعيف، أو عندها نقص Vitamin D وقلة تعرض للشمس ومناعة ضعيفة، والحامل أو المرضعة حسب تقدير الدكتور ومستوى D وباقي مكملاتها. قرص واحد يوميًا مع الأكل، 30 قرص بـ130 جنيه، وبعدين انتقل لسلايد سؤال القفل لوحده.',
+   qar:'يا دكتور، المريضة الجاية اللي بعد انقطاع الطمث وعظمها ضعيف، أو عندها نقص فيتامين D ومحتاجة دعم للعظم والمناعة، تجرب معاها Datrini؟',
+   q:'for your next menopausal patient with weak bones, or a woman with vitamin D deficiency needing bone and immune support, would you consider Datrini?'}
  }
 },
 {
@@ -730,7 +744,7 @@ function greetHTML(){
 function appreciationSentence(){
   return 'For your <b>valuable time</b> and for the <b>care you give your patients every day</b> — it is always a pleasure visiting you.';
 }
-function specTalkOf(p){return (p&&p.specTalk&&doctor.spec&&p.specTalk[doctor.spec])?p.specTalk[doctor.spec]:null}
+function specTalkOf(p){if(!p||!p.specTalk||!doctor.spec)return null;var spec=doctor.spec;if(spec==='GP'&&!p.specTalk.GP)spec='Internal Medicine';return p.specTalk[spec]||null}
 function closingQuestion(p){var who=doctor.name?'<b>Dr. '+esc(doctor.name)+'</b>':'<b>Doctor</b>';var talk=specTalkOf(p);return who+', '+((talk&&talk.q)?talk.q:p.close.q)}
 function docCaption(){
   var sub=[doctor.spec,doctor.clinic].filter(Boolean).join(' · ');
