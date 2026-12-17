@@ -442,7 +442,7 @@ td .en,th .en{font-weight:800}
       <label class="doc-label"><span class="doc-label-row">Doctor Name<button type="button" class="import-btn" id="importDoctorsBtn" title="Import your doctors list (.txt, .csv, .json, .xlsx)">⬆ Import Doctors</button><span id="importStatus"></span></span><span class="doc-wrap"><input id="docName" type="text" placeholder="e.g. Ahmed Sami" autocomplete="off"><span class="doc-drop" id="docDrop" hidden></span></span></label><input type="file" id="importDoctorsFile" accept=".txt,.csv,.json,.xlsx,text/plain,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
       <label>Specialty<select id="docSpec">
         <option value="">Select specialty</option>
-        <option>Neurology</option><option>Neurosurgery</option><option>Neuropedia</option><option>Psychiatry</option><option>Internal Medicine</option>
+        <option>Neurology</option><option>Neurosurgery</option><option>Neuropedia</option><option>Psychiatry</option><option>Internal Medicine</option><option>Cardio</option>
         <option>Vascular</option><option>Geriatrics</option><option>Orthopedics</option><option>Chest</option><option>Dermatology</option><option>ENT</option><option>Pediatrics</option><option>Gynecology</option><option>GP</option>
       </select></label>
       <label>Clinic / Area (optional)<input id="docClinic" type="text" placeholder="e.g. Benha" autocomplete="off"></label>
@@ -1160,6 +1160,113 @@ var SPEC_DECK=[
   summary:'لخّص لدكتور النسا: المريضة المناسبة تهيج بعد ليزر أو جلد جاف حساس، استخدام خارجي بس. دهان يومي على جلد جاف ونضيف، 75 gm بـ155 جنيه، وبعدين انتقل لسلايد سؤال القفل لوحده.'}
 }
 ];
+/* ---------- CARDIO decks: a suitable presentation for every product ----------
+   Support framing only: no product here treats heart disease, and none
+   replaces cardiac medication or cardiology follow-up. */
+var CARDIO_DECK=[
+/* 0 GINKONORO */
+{slogan:'Circulation, Memory &amp; Mental Energy Support',
+ problem:{h:'Poor Circulation and Forgetfulness in the Vascular Patient',lead:'The ageing, vascular-risk patient complains of poor circulation to the extremities — and of forgetfulness, poor concentration and mental fatigue as well.',items:['Poor circulation — reduced blood flow to the extremities','Poor concentration and memory loss','Mental fatigue and exhaustion','Dizziness complaints needing assessment of the cause','Support in dementia care']},
+ moa:{h:'Blood-Flow Support With Nerve-Cell Protection',flow:['Antioxidant','Blood-flow support','Anti-inflammatory','Memory support'],
+  cards:[['heart','Blood-flow support','Supports poor circulation and blood flow to the extremities — hands and feet — and to the eye and retina.'],
+  ['shield','Antioxidant','Protects nerve cells from free radicals ('+E('ROS')+') and raises '+E('SOD')+' and '+E('GSH')+'.'],
+  ['brain','Anti-apoptotic','Reduces '+E('Cytochrome c')+' and '+E('Caspase-12')+' and raises '+E('Bcl-2')+'.'],
+  ['bolt','B Complex + Folic Acid','Lowers '+E('Homocysteine')+' and raises '+E('BDNF')+' in elderly post-stroke patients, improving cognition.']],
+  warn:'Support alongside cardiac care — not a treatment for heart disease, and never a substitute for cardiac medication or follow-up. Dizziness needs assessment of its cause first.'},
+ benefits:{h:'Why Ginkonoro for Cardio Practice?',items:['Supports <b>poor circulation</b> and blood flow to the <b>extremities</b>','Supports <b>concentration, memory and mood</b> in the same patient','Ginkgo at a full <b>100 mg</b> in a complete formula','Choline + Lecithin + B Complex + D3 + Folic Acid in one tablet','Simple dosing: <b>one tablet daily</b> — easy alongside cardiac therapy']},
+ rightPatient:'The older or vascular-risk patient with poor circulation to the extremities who also complains of forgetfulness and mental fatigue.',
+ patients:['Poor circulation — extremities','Memory loss','Poor concentration','Mental fatigue'],
+ take:'“Ginkonoro: ginkgo 100 mg in a complete formula, one tablet daily — circulation, memory and mental energy support.”',
+ q:'for your next patient with poor circulation to the extremities, forgetfulness or mental fatigue, would you consider Ginkonoro as supportive therapy alongside their cardiac care?',
+ qar:'يا دكتور، المريض الجاي اللي عنده ضعف دورة دموية ووصول الدم للأطراف، أو نسيان وإجهاد ذهني، تجرب معاه Ginkonoro كدعم جنب علاجه؟',
+ notes:['دكتور قلب: افتح بضعف الدورة الدموية ووصول الدم للأطراف عند المريض كبير السن أو اللي عنده عوامل خطورة أوعية، ومعاها النسيان وضعف التركيز والإجهاد الذهني. Ginkgo 100 mg في تركيبة كاملة، قرص واحد يوميًا، 30 قرص بـ170 جنيه.','اسأل: مريضك اللي بيشتكي من ضعف وصول الدم للأطراف أو النسيان والإجهاد الذهني، بتكتب له إيه كدعم؟ وسيبه يجاوب.','اشرح: دعم وصول الدم للأطراف، مضاد أكسدة وحماية خلية عصبية، وB Complex بيقلل Homocysteine وبيرفع BDNF. وقول بوضوح: support بس، مش علاج لمرض قلب ولا بديل لأدوية القلب أو المتابعة أبدًا، والدوخة لازم تقييم سببها الأول.','الرسالة: منتج واحد للدورة الدموية والذاكرة والطاقة الذهنية، قرص واحد يوميًا سهل جنب علاج القلب.'],
+ summary:'لخّص لدكتور القلب: المريض المناسب ضعف دورة دموية ووصول الدم للأطراف مع نسيان وإجهاد ذهني، كدعم جنب علاجه ومتابعته، مش بديل عنهم. قرص واحد يوميًا، 30 قرص بـ170 جنيه، وبعدين انتقل لسلايد سؤال القفل لوحده.'},
+/* 1 GINKONORO PLUS */
+{slogan:'Memory &amp; Focus for Ageing and Vascular-Risk Patients',
+ problem:{h:'Forgetfulness in the Elderly and Vascular-Risk Patient',lead:'The older patient, or the patient with hypertension and diabetes, who complains of forgetfulness, poor concentration and mental fatigue.',items:['Forgetfulness with ageing','Poor focus and attention','Mental fatigue','Reduced psychomotor performance','Mild cognitive impairment']},
+ moa:{h:'Daily Support for Memory, Attention and Clarity',flow:['Neuro-protection','Antioxidant','Neuronal plasticity','Memory &amp; attention'],
+  cards:[['drop','Citicoline 300 mg','Supports neuro-protection and neuronal plasticity, and reduced oxidative stress ('+E('MDA')+', '+E('n=20, P=0.001')+').'],
+  ['brain','Ginkgo biloba 50 mg','Antioxidant neuro-protection that improves memory and attention.'],
+  ['shield','Ageing brain','Preserves brain receptors that decline with age.'],
+  ['bolt','Clearer days','Improves psychomotor performance and reduces impulsivity.']],
+  warn:'Support for memory and focus — not a treatment for heart disease, hypertension, diabetes or dementia, and never a substitute for cardiac medication. Rapid decline or alarming signs need referral.'},
+ benefits:{h:'Why Plus for Cardio Practice?',items:['One capsule combining <b>Citicoline 300 mg + Ginkgo biloba 50 mg</b>','Made for the <b>elderly and vascular-risk</b> patient who forgets and cannot focus','Stronger focus support than ginkgo alone','1–2 capsules daily — simple and flexible alongside cardiac therapy']},
+ rightPatient:'The elderly patient, or the patient with vascular risk factors, complaining of forgetfulness and poor concentration — with cardiac care and risk-factor control as the foundation.',
+ patients:['Elderly forgetfulness','Vascular risk factors','Poor concentration','Mental fatigue'],
+ take:'“Ginkonoro Plus: Citicoline 300 + Ginkgo biloba 50 — memory and focus for ageing and vascular-risk patients.”',
+ q:'for your next elderly or vascular-risk patient with forgetfulness and poor concentration, would you consider Ginkonoro Plus as supportive therapy?',
+ qar:'يا دكتور، المريض الجاي كبير السن أو اللي عنده عوامل خطورة أوعية وبيشتكي من نسيان وضعف تركيز، تجرب معاه Ginkonoro Plus كدعم جنب علاجه؟',
+ notes:['دكتور قلب: افتح بالنسيان وضعف التركيز والإجهاد الذهني عند كبير السن أو مريض الضغط والسكر وعوامل خطورة الأوعية. Citicoline 300 mg مع Ginkgo biloba 50 mg، من ١–٢ كبسولة يوميًا، 30 كبسولة بـ310 جنيه.','اسأل: مريضك اللي بيشتكي من النسيان وضعف التركيز، بتكتب له إيه كدعم للذاكرة؟','اشرح: Citicoline حماية عصبية ومرونة خلايا وقلل MDA، وGinkgo مضاد أكسدة بيحسّن الذاكرة والانتباه. وقول بوضوح: support للذاكرة والتركيز بس، مش علاج قلب أو ضغط أو سكر ولا بديل لأدوية القلب، والتدهور السريع محتاج تحويل.','الرسالة: كبسولة واحدة Citicoline 300 + Ginkgo لدعم ذاكرة وتركيز مريض الأوعية، ومرونة ١–٢ كبسولة يوميًا.'],
+ summary:'لخّص لدكتور القلب: المريض المناسب كبير سن أو عوامل خطورة أوعية عنده نسيان وضعف تركيز، كدعم جنب علاجه وضبط عوامل الخطورة. ١–٢ كبسولة يوميًا، 30 كبسولة بـ310 جنيه، وبعدين انتقل لسلايد سؤال القفل لوحده.'},
+/* 2 DATRINI */
+{slogan:'Vitamin D, Bone &amp; Immune Support in Older Patients',
+ problem:{h:'Vitamin D Deficiency in the Older Cardiac Patient',lead:'Weak bones, weak immunity and recurrent colds — especially in the elderly patient who stays indoors with little sun exposure.',items:['Vitamin D deficiency','Weak bones in the elderly','Recurrent respiratory infections','Weak immunity','Little sun exposure and post-viral recovery']},
+ moa:{h:'One Trio for Deficiency, Bone and Immunity',flow:['Correct the deficiency','Stronger immunity','Stronger bones'],
+  cards:[['sun','Vitamin D3 4000 IU','Corrects the deficiency, balances calcium and phosphorus, and stimulates antimicrobial peptides ('+E('LL-37 / Beta-defensins')+').'],
+  ['shield','Vitamin C 250 mg','Antioxidant that supports immune cells and reduces osteoclast activity.'],
+  ['bone','Calcium Phosphate 150 mg','The bone partner alongside D3 — calcium carries no immune or respiratory claim.'],
+  ['heart','D + C Synergy','Synergy in bone mineralisation and reduced bone loss — with an 18% lower hip-fracture risk.']],
+  warn:'Support and deficiency correction by the doctor’s judgement — not a treatment for heart disease, and never a substitute for cardiac medication. Check the vitamin D level and other supplements so D and calcium are not duplicated.'},
+ benefits:{h:'Why Datrini for Cardio Practice?',items:['<b>D3 4000 IU</b> — a real correction dose, not 400 or 1000','One trio covering <b>deficiency, immunity and elderly weak bones</b>','Calcium partners D3 for bone; immune support comes from correcting D, with Vitamin C','One tablet daily with food — easy alongside cardiac therapy']},
+ rightPatient:'The older cardiac patient with vitamin D deficiency, weak bones or weak immunity and little sun exposure — by the doctor’s judgement.',
+ patients:['Vitamin D deficiency','Weak bones — elderly','Weak immunity','Little sun exposure'],
+ take:'“Datrini: D3 4000 + Vitamin C + Calcium — one tablet daily for vitamin D, bone and immune support.”',
+ q:'for your next older patient with vitamin D deficiency, weak bones or weak immunity, would you consider Datrini?',
+ qar:'يا دكتور، المريض الجاي كبير السن اللي عنده نقص فيتامين D أو ضعف عظم أو ضعف مناعة وقليل التعرض للشمس، تجرب معاه Datrini؟',
+ notes:['دكتور قلب: افتح بنقص Vitamin D وضعف العظم والمناعة عند المريض كبير السن قليل التعرض للشمس. D3 4000 وCalcium وVitamin C في قرص واحد يوميًا مع الأكل، 30 قرص بـ130 جنيه.','اسأل: مريضك كبير السن اللي عنده نقص D أو ضعف عظم ومناعة، بتكتب له إيه؟','اشرح: D3 بيصحح النقص وبيدعم المناعة وتوازن الكالسيوم، وC مضاد أكسدة، والكالسيوم للعظم بس. وقول بوضوح: support وتصحيح نقص حسب تقدير حضرتك ومستوى D وباقي المكملات عشان ميتكررش، مش علاج قلب ولا بديل لأدويته.','الرسالة: ثلاثي واحد لنقص D والمناعة وعظم كبار السن، قرص واحد يوميًا مع الأكل سهل جنب علاج القلب.'],
+ summary:'لخّص لدكتور القلب: المريض المناسب كبير سن عنده نقص فيتامين D أو ضعف عظم أو مناعة، حسب تقدير الدكتور ومستوى D. قرص واحد يوميًا مع الأكل، 30 قرص بـ130 جنيه، وبعدين انتقل لسلايد سؤال القفل لوحده.'},
+/* 3 CARNITI Q10-B5 */
+{slogan:'Cellular Energy Support in Fatigue &amp; Malnutrition',
+ problem:{h:'General Fatigue and Malnutrition: When Energy Reserves Run Low',lead:'Poor nutritional intake, post-infection fatigue and muscle weakness — the patient tires quickly because the mitochondria are not working efficiently.',items:['General fatigue and low energy','Malnutrition and poor nutritional intake','Post-infection fatigue','Muscle weakness','Mitochondrial energy problems']},
+ moa:{h:'Power of Three for the Mitochondria',flow:['L-Carnitine brings in the fuel','CoQ10 generates the energy','B5 completes the cycle'],
+  cards:[['bolt','L-Carnitine 1000 mg','Carries fatty acids into the mitochondria to be turned into energy for high-demand muscles and nerves.'],
+  ['heart','Coenzyme Q10 100 mg','The heart of the electron-transport chain and '+E('ATP')+' production; an antioxidant.'],
+  ['shield','Vitamin B5 5 mg','Precursor of '+E('Coenzyme A')+' and '+E('Acetyl-CoA')+' — the core of energy metabolism.']],
+  warn:'Energy support alongside nutrition and cardiac care — not a treatment for heart failure or any heart disease, and never a substitute for cardiac medication or follow-up.'},
+ benefits:{h:'Why Carniti Q10-B5 for Cardio Practice?',items:['Energy support in <b>general fatigue</b> and <b>malnutrition</b>','The complete mitochondrial trio: <b>Carnitine + CoQ10 + B5</b>','A liquid form, <b>10 ml once daily</b> — easy for adults and the elderly','Strawberry flavour — higher patient acceptance alongside cardiac therapy']},
+ rightPatient:'The patient with general fatigue, malnutrition or post-infection fatigue who tires quickly and needs cellular energy support alongside cardiac care.',
+ patients:['General fatigue','Malnutrition','Post-infection fatigue','Muscle weakness'],
+ take:'“Carniti Q10-B5: power of three for the mitochondria — cellular energy support, 10 ml once daily.”',
+ q:'for your next patient with general fatigue, malnutrition or post-infection fatigue, would you consider Carniti Q10-B5 as energy support alongside their cardiac care?',
+ qar:'يا دكتور، المريض الجاي اللي عنده إجهاد عام أو سوء تغذية أو إجهاد بعد عدوى، تجرب معاه Carniti Q10-B5 كدعم طاقة جنب علاجه؟',
+ notes:['دكتور قلب: افتح بالإجهاد العام وسوء التغذية وضعف العضلات. ثلاثي الميتوكوندريا Carnitine + CoQ10 + B5 في جرعة سائلة واحدة، ١٠ مل مرة يوميًا بطعم فراولة، 120 مل بـ250 جنيه.','اسأل: مريض الإجهاد العام أو سوء التغذية أو الإجهاد بعد العدوى، بتكتب له إيه لدعم الطاقة؟','اشرح بالصورة: Carnitine يدخّل الوقود، CoQ10 يولّد ATP ومضاد أكسدة، B5 يكمّل الدورة عبر Coenzyme A. وقول بوضوح: support طاقة بس، مش علاج فشل قلب أو مرض قلب ولا بديل لأدوية القلب أو المتابعة أبدًا.','الرسالة: دعم طاقة خلوية للإجهاد وسوء التغذية بسائل ١٠ مل مرة يوميًا وقبول عالي.'],
+ summary:'لخّص لدكتور القلب: المريض المناسب إجهاد عام أو سوء تغذية أو إجهاد بعد عدوى، كدعم طاقة جنب علاجه ومتابعته، مش بديل عنهم. ١٠ مل مرة يوميًا، 120 مل بـ250 جنيه، وبعدين انتقل لسلايد سؤال القفل لوحده.'},
+/* 4 MELATOSOVA */
+{slogan:'Better Sleep Quality, Clearer Days',
+ problem:{h:'Poor Sleep Quality and Tired Days in Older Patients',lead:'Age-related insomnia and a disturbed sleep-wake cycle — the patient sleeps badly and is tired and unfocused through the day.',items:['Age-related insomnia','Difficulty falling and staying asleep','Disturbed sleep-wake cycle','Daytime sleepiness and tiredness','Poor focus the next day']},
+ moa:{h:'Melatonin Resets the Clock, L-Theanine Calms the Mind',flow:['Melatonin resets the clock','L-Theanine calms the mind','Fall &amp; stay asleep','Wake clear &amp; focused'],
+  cards:[['moon','Melatonin 2 mg','Regulates the sleep-wake cycle and circadian rhythm — helps the patient fall asleep and stay asleep.'],
+  ['brain','L-Theanine 50 mg','Stimulates '+E('GABA')+' release, relieving anxiety and stress before sleep.'],
+  ['shield','Better sleep quality','Positive effects on sleep quality ('+E('PSQI')+') in adults with primary sleep disorders.'],
+  ['bolt','Clearer days','Helps reduce daytime sleepiness and tiredness, and supports mental clarity.']],
+  warn:'Sleep support only — not a treatment for heart disease, and never a substitute for cardiac medication. Loud snoring, witnessed apnoea or severe daytime sleepiness need proper assessment.'},
+ benefits:{h:'Why Melatosova for Cardio Practice?',items:['Made for <b>age-related insomnia</b> and a disturbed sleep-wake cycle','A dual formula: <b>Melatonin 2 mg + L-Theanine 50 mg</b>','<b>Fast-dissolving</b> cherry tablet — easy at bedtime, even for the elderly','Simple dosing: <b>one tablet before bedtime</b>, alongside cardiac therapy']},
+ rightPatient:'The older patient with age-related insomnia and a disturbed sleep-wake cycle who is tired through the day.',
+ patients:['Age-related insomnia','Disturbed sleep-wake cycle','Daytime tiredness','Poor focus'],
+ take:'“Melatosova: Melatonin 2 mg + L-Theanine 50 mg, one fast-dissolving tablet before bedtime — better sleep quality, clearer days.”',
+ q:'for your next older patient with insomnia and a disturbed sleep-wake cycle who is tired through the day, would you consider Melatosova?',
+ qar:'يا دكتور، المريض الجاي كبير السن اللي نومه وحش ودورة نومه ملخبطة وبيصحى تعبان، تجرب معاه Melatosova؟',
+ notes:['دكتور قلب: افتح بأرق كبار السن واضطراب دورة النوم والتعب وقلة التركيز بالنهار. Melatonin 2 mg + L-Theanine 50 mg، قرص سريع الذوبان بطعم الكرز قبل النوم، 30 قرص بـ140 جنيه.','اسأل: مريضك كبير السن اللي نومه متقطع وبييجي تعبان بالنهار، بتكتب له إيه؟','اشرح: Melatonin بيظبط إيقاع النوم، وL-Theanine بيهدي التوتر قبل النوم عن طريق GABA. وقول بوضوح: دعم نوم بس، مش علاج قلب ولا بديل لأدويته، والشخير الشديد أو توقف النفس أو النعاس الشديد محتاج تقييم.','الرسالة: قرص واحد سريع الذوبان قبل النوم، سهل حتى على كبير السن وجنب علاج القلب.'],
+ summary:'لخّص لدكتور القلب: المريض المناسب كبير سن عنده أرق ودورة نوم ملخبطة وبيصحى تعبان. قرص قبل النوم، 30 قرص بـ140 جنيه، وبعدين انتقل لسلايد سؤال القفل لوحده.'},
+/* 5 EGY ZINC CREAM */
+{slogan:'Barrier &amp; Soothing Care for Fragile Skin',
+ problem:{h:'Bed Sores, Ulcers and Fragile Skin in the Less Mobile Patient',lead:'The older, less mobile patient develops bed sores, ulcers and dry, irritated skin — skin that needs a protective barrier, soothing and moisture.',items:['Bed sores and ulcers','Dry, fragile and sensitive skin','Redness and irritation','Barrier protection for delicate skin','Support in chronic wound care']},
+ moa:{h:'The Power of 5 Ingredients, Working Together',flow:['Protect','Soothe','Moisturise','Support healing'],
+  cards:[['shield','Zinc Oxide 25%','Forms a protective barrier over delicate skin, with anti-inflammatory properties.'],
+  ['sun','Panthenol 2%','Moisturisation and emollience — the soothing finish for fragile skin.'],
+  ['drop','Cod Liver Oil','Helps reduce redness and irritation of sensitive skin.'],
+  ['heart','Honey &amp; Beeswax','Honey supports wound healing and rapid pain relief in patients with bed sores.']],
+  warn:'External skin care only, alongside medical wound care — severe, spreading or infected ulcers need medical assessment first. Not a substitute for cardiac care or medication.'},
+ benefits:{h:'Why Egy Zinc Cream for Cardio Practice?',items:['<b>Zinc oxide 25%</b> — a real protective barrier for fragile skin','Support in <b>bed sores and ulcers</b>, with honey for healing comfort','The <b>power of 5 ingredients</b> in one cream','Simple daily use on dry, clean skin — <b>75 gm at 155 EGP</b>']},
+ rightPatient:'The older, less mobile patient with bed sores, ulcers or dry, fragile, irritated skin needing barrier protection and soothing.',
+ patients:['Bed sores &amp; ulcers','Dry, fragile skin','Redness &amp; irritation'],
+ take:'“Egy Zinc Cream: zinc oxide 25% with cod liver oil, panthenol, honey and beeswax — barrier and soothing care for fragile skin.”',
+ q:'for your next older, less mobile patient with bed sores, ulcers or fragile irritated skin, would you consider Egy Zinc Cream?',
+ qar:'يا دكتور، المريض الجاي كبير السن قليل الحركة اللي عنده قرح فراش أو قرح أو جلد جاف وحساس، تجرب معاه Egy Zinc Cream؟',
+ notes:['دكتور قلب: افتح بقرح الفراش والقرح والجلد الجاف الحساس عند المريض كبير السن قليل الحركة. Zinc Oxide 25% حاجز حماية حقيقي، أنبوبة 75 gm بـ155 جنيه.','اسأل: حالات قرح الفراش والاحمرار والتهيج عند كبار السن، بتفضل تكتب إيه كحاجز حماية وتهدئة؟','اشرح الخمسة: Zinc Oxide حاجز، Panthenol ترطيب وتهدئة، Cod Liver Oil للاحمرار، العسل وشمع العسل لالتئام الجروح وراحة المريض. وقول بوضوح: استخدام خارجي جنب رعاية الجرح الطبية، والقرح الشديدة أو المنتشرة أو المصابة بعدوى محتاجة تقييم طبي الأول.','الرسالة: أنبوبة واحدة حاجز وتهدئة وترطيب، دهان يومي على جلد جاف ونضيف.'],
+ summary:'لخّص لدكتور القلب: المريض المناسب كبير سن قليل الحركة عنده قرح فراش أو قرح أو جلد جاف حساس، كرعاية خارجية جنب رعاية الجرح. دهان يومي على جلد جاف ونضيف، 75 gm بـ155 جنيه، وبعدين انتقل لسلايد سؤال القفل لوحده.'}
+];
+CARDIO_DECK.forEach(function(deck,i){ SPEC_DECK[i]['Cardio']=deck; });
 SPEC_DECK.forEach(function(bySpec,i){
   if(!P[i].specTalk)P[i].specTalk={};
   Object.keys(bySpec).forEach(function(spec){
@@ -1482,7 +1589,7 @@ document.addEventListener('keydown',function(e){
   if(cur<0||!document.getElementById('deck').classList.contains('on'))return;
   if(e.key==='ArrowRight')move(1); if(e.key==='ArrowLeft')move(-1); if(e.key==='Escape')closeDeck();
 });
-/* ---------- Import doctors list (Arabic -> English) + autocomplete — v1.34 import-fix ----------
+/* ---------- Import doctors list (Arabic -> English) + autocomplete — v1.35 import-fix + Cardio ----------
    The imported list stays on this device only (localStorage). Nothing is uploaded. */
 (function(){
 var LS_KEY='detailingAidDoctorsV1';
@@ -1596,6 +1703,15 @@ var NAMES={
 'الملكي':'El Malky','الملواني':'El Malwany','المناصرة':'El Manasra','المناصير':'El Manasir','المناعي':'El Manaay',
 'المنامي':'El Manamy','المناوي':'El Menawy','المنبجي':'El Manbagy','المنتج':'El Montag','المنتخب':'El Montakhab',
 'المنتصر':'El Montaser','المنتظر':'El Montazar','المنتظم':'El Montazem','المنتقم':'El Montakem','المنتقي':'El Montaky',
+'منسى':'Mansy','منسي':'Mansy','عبدالبارى':'Abdelbary','عبدالباري':'Abdelbary','عبدالعاطي':'Abdelaty','عبدالعاطى':'Abdelaty',
+'شادي':'Shady','شادى':'Shady','نادي':'Nady','نادى':'Nady','ادهم':'Adham','أدهم':'Adham','دعبس':'Daabes','انجى':'Angy','انجي':'Angy',
+'قمر':'Qamar','جميل':'Gamil','غنيم':'Ghoneim','اليزيد':'El Yazid','مايكل':'Michael','فراج':'Farrag','طنطاوي':'Tantawy','طنطاوى':'Tantawy',
+'عبيد':'Ebeid','صبيح':'Sobeih','فتيح':'Feteih','عليوه':'Eleiwa','عليوة':'Eleiwa','زايد':'Zayed','معراج':'Maarag',
+'شحاته':'Shehata','شحاتة':'Shehata','عواد':'Awwad','ادريس':'Idris','إدريس':'Idris','ادوارد':'Edward','لندا':'Linda',
+'اسكندر':'Eskandar','إسكندر':'Eskandar','حرب':'Harb','جنديه':'Gendia','جندية':'Gendia','النورى':'El Noury','النوري':'El Noury',
+'سيف':'Seif','الضامن':'El Damin','مشعل':'Mashaal','مدين':'Madin','قبيل':'Qabil','حماده':'Hamada','حمادة':'Hamada',
+'زهران':'Zahran','الوكيل':'El Wakil','العزب':'El Azab','ديفيد':'David','ليلى':'Layla','ندى':'Nada','رضوى':'Radwa',
+'تقوى':'Taqwa','نجوى':'Nagwa','سلوى':'Salwa','أروى':'Arwa','اروى':'Arwa','ذكرى':'Zekra','بشرى':'Boshra','موسى':'Moussa','موسي':'Moussa','فودة':'Fouda','فوده':'Fouda'
 };
 /* compound second parts after عبد / أبو / ابن etc. */
 var AFTER_ABDEL={'الرحمن':'Abdelrahman','الله':'Abdullah','القادر':'Abdelqader','الحليم':'Abdelhalim','العزيز':'Abdelaziz',
@@ -1623,7 +1739,9 @@ var AFTER_ABDEL={'الرحمن':'Abdelrahman','الله':'Abdullah','القاد�
 'التواب':'Abdeltawab','المنتقم':'Abdelmontakem','العفو':'Abdelafou','الرؤوف':'Abdelraouf','مالك':'Abdelmalek',
 'ذو':'Abdelzo','المقسط':'Abdelmokset','الجامع':'Abdelgame','الغني':'Abdelghany','المغني':'Abdelmoghny',
 'المانع':'Abdelmane','الضار':'Abdeldaar','النافع':'Abdelnafe','النور':'Abdelnour','الهادي':'Abdelhady',
-'البديع':'Abdelbadie','الباقي':'Abdelbaky','الوارث':'Abdelwareth','الرشيد':'Abdelrashid','الصبور':'Abdelsabour'};
+'البديع':'Abdelbadie','الباقي':'Abdelbaky','الوارث':'Abdelwareth','الرشيد':'Abdelrashid','الصبور':'Abdelsabour',
+'البارى':'Abdelbary','الباري':'Abdelbary','العاطي':'Abdelaty','العاطى':'Abdelaty','الصادق':'Abdelsadek','الهادى':'Abdelhady',
+'الغنى':'Abdelghany','الباقى':'Abdelbaky','النبى':'Abdelnaby','الشافى':'Abdelshafy','الولى':'Abdelwaly'};
 
 function stripDiacritics(s){return (s||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'');}
 function normAr(s){
@@ -1685,7 +1803,7 @@ var SPEC_MAP={'im':'Internal Medicine','internal medicine':'Internal Medicine','
 'neurosurgery':'Neurosurgery','neuropedia':'Neuropedia','psychiatry':'Psychiatry','pedia':'Pediatrics','pediatrics':'Pediatrics',
 'paediatrics':'Pediatrics','ent':'ENT','ortho':'Orthopedics','orthopedics':'Orthopedics','orthopaedics':'Orthopedics',
 'gp':'GP','chest':'Chest','derma':'Dermatology','dermatology':'Dermatology','gyna':'Gynecology','gynecology':'Gynecology',
-'gynaecology':'Gynecology','vascular':'Vascular','geriatrics':'Geriatrics','باطنة':'Internal Medicine','باطنه':'Internal Medicine','مخ واعصاب':'Neurology','مخ وأعصاب':'Neurology','عظام':'Orthopedics','اطفال':'Pediatrics','أطفال':'Pediatrics','نسا':'Gynecology','نساء وتوليد':'Gynecology','جلدية':'Dermatology','جلديه':'Dermatology','صدر':'Chest','انف واذن':'ENT','أنف وأذن':'ENT'};
+'gynaecology':'Gynecology','cardio':'Cardio','cardiology':'Cardio','قلب':'Cardio','vascular':'Vascular','geriatrics':'Geriatrics','باطنة':'Internal Medicine','باطنه':'Internal Medicine','مخ واعصاب':'Neurology','مخ وأعصاب':'Neurology','عظام':'Orthopedics','اطفال':'Pediatrics','أطفال':'Pediatrics','نسا':'Gynecology','نساء وتوليد':'Gynecology','جلدية':'Dermatology','جلديه':'Dermatology','صدر':'Chest','انف واذن':'ENT','أنف وأذن':'ENT'};
 function mapSpecialty(raw){
   if(!raw) return '';
   var k=raw.toString().trim().toLowerCase();
@@ -1775,6 +1893,7 @@ function namesFromGrid(grid){
 var LETTER={'ا':'a','ب':'b','ت':'t','ث':'th','ج':'g','ح':'h','خ':'kh','د':'d','ذ':'z','ر':'r','ز':'z','س':'s',
 'ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n',
 'ه':'a','ة':'a','و':'o','ي':'y','ى':'a','ؤ':'o','ئ':'e','ء':'','أ':'a','إ':'e','آ':'a','ٱ':'a','پ':'p','ڤ':'v','چ':'ch'};
+var A_ENDING={'مصطفي':1,'عيسي':1,'موسي':1,'يحيي':1,'سلمي':1,'مني':1,'هدي':1,'نهي':1,'ليلي':1,'ندي':1,'رضوي':1,'تقوي':1,'نجوي':1,'سلوي':1,'اروي':1,'ذكري':1,'بشري':1};
 function translitWord(w){
   w=stripDiacritics(w);
   if(NAMES[w]) return NAMES[w];
@@ -1790,6 +1909,7 @@ function translitWord(w){
     if(ch==='ّ'){ if(out) out+=out[out.length-1]; continue; }
     if(ch==='و' && i>0 && i<word.length-1){ out+='o'; continue; }
     if(ch==='ي' && i>0){ out+=(i===word.length-1?'y':'i'); continue; }
+    if(ch==='ى' && i===word.length-1){ out+=(A_ENDING[nw]||A_ENDING[normAr(word)]?'a':'y'); continue; }
     if(ch==='ا' && i>0){ out+='a'; continue; }
     if(LETTER[ch]!==undefined) out+=LETTER[ch];
     else if(/[A-Za-z]/.test(ch)) out+=ch;
@@ -1811,9 +1931,13 @@ function toEnglish(raw){
     if((nw==='عبد'||nw==='عبدال') && i+1<words.length){
       var nxt=words[i+1];
       if(AFTER_ABDEL[nxt]){ out.push(AFTER_ABDEL[nxt]); i++; continue; }
-      var joined='عبد'+nxt.replace(/^ال/,'ال');
+      var nn=normAr(nxt), found=null;
+      for(var ak in AFTER_ABDEL){ if(normAr(ak)===nn){ found=AFTER_ABDEL[ak]; break; } }
+      if(found){ out.push(found); i++; continue; }
+      var joined='عبد'+nxt;
       if(NAMES[joined]){ out.push(NAMES[joined]); i++; continue; }
-      out.push('Abdel'+translitWord(nxt.replace(/^ال/,''))); i++; continue;
+      var rest=translitWord(nxt.replace(/^ال/,''));
+      out.push('Abdel'+rest.charAt(0).toLowerCase()+rest.slice(1)); i++; continue;
     }
     if((nw==='ابو'||nw==='أبو') && i+1<words.length){
       out.push('Abou '+translitWord(words[i+1])); i++; continue;
@@ -1843,7 +1967,9 @@ function save(){ try{localStorage.setItem(LS_KEY,JSON.stringify(doctors));}catch
 (function(){
   var before=doctors.length;
   doctors=doctors.filter(function(d){ return d && isDoctorCellName(d.ar||d.en) && (d.en||'').indexOf(':')<0 && !BAD_PHRASE.test(d.en||''); });
-  if(doctors.length!==before) save();
+  var changed=doctors.length!==before;
+  doctors.forEach(function(d){ if(d.ar && /[\u0600-\u06FF]/.test(d.ar)){ var en2=toEnglish(d.ar); if(en2 && en2!==d.en){ d.en=en2; changed=true; } } });
+  if(changed) save();
 })();
 renderStatus();
 
