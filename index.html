@@ -1482,7 +1482,7 @@ document.addEventListener('keydown',function(e){
   if(cur<0||!document.getElementById('deck').classList.contains('on'))return;
   if(e.key==='ArrowRight')move(1); if(e.key==='ArrowLeft')move(-1); if(e.key==='Escape')closeDeck();
 });
-/* ---------- Import doctors list (Arabic -> English) + autocomplete ----------
+/* ---------- Import doctors list (Arabic -> English) + autocomplete — v1.34 import-fix ----------
    The imported list stays on this device only (localStorage). Nothing is uploaded. */
 (function(){
 var LS_KEY='detailingAidDoctorsV1';
@@ -1633,6 +1633,9 @@ function normAr(s){
 function cleanName(raw){
   var s=(raw||'').toString().trim();
   s=s.replace(/^[\s\-–—•*\d.)\]]+/,'').trim();
+  s=s.replace(/^[A-Za-z]{0,4}\d+[\s\-–—:.|]+/,'').trim(); /* leading code e.g. 123 - / D45: */
+  s=s.replace(/[\s\-–—|]+\d+\s*$/,'').trim(); /* trailing code/number */
+  s=s.replace(/\s+\d{3,}\s*$/,'').trim();
   s=s.replace(/\([^)]*\)\s*$/,'').trim();
   /* drop trailing area/specialty after a dash when name part looks complete */
   var dash=s.split(/\s+[-–—|]\s+/);
@@ -1640,6 +1643,134 @@ function cleanName(raw){
   s=s.replace(/^(دكتور|دكتورة|الدكتور|الدكتورة|د\.?|dr\.?|doctor)\s+/i,'').trim();
   s=s.replace(/\s+/g,' ');
   return s;
+}
+
+/* ----- name-like detection: reject titles/headers/specialties/areas ----- */
+var BAD_PHRASE=/employee|list\s*data|data\s*list|doctor\s*list|doctors\s*list|name\s*list|territory|brick|specialt|class|code|area|region|governorate|address|phone|mobile|manager|supervisor|representative|company|report|sheet|total|visit|target|sales|stock|بيانات|قائمه|قائمة|الموظفين|الموظف|الشركه|الشركة|تقرير|اجمالي|إجمالي|المبيعات|الهدف|الزيارات|المخزون/;
+var HEADER_WORDS={'الاسم':1,'اسم':1,'الدكتور':1,'دكتور':1,'الطبيب':1,'طبيب':1,'التخصص':1,'تخصص':1,'المنطقه':1,'المنطقة':1,'منطقه':1,'الكود':1,'كود':1,'العنوان':1,'عنوان':1,'التليفون':1,'الهاتف':1,'الموبايل':1,'التصنيف':1,'الفئه':1,'الفئة':1,'المحافظه':1,'المحافظة':1,'المدينه':1,'المدينة':1,'العياده':1,'العيادة':1,'المستشفي':1,'المستشفى':1,'name':1,'doctor':1,'specialty':1,'area':1,'code':1,'class':1,'brick':1,'territory':1,'address':1,'phone':1,'mobile':1,'employee':1,'list':1,'data':1,'region':1,'city':1,'clinic':1,'hospital':1,'manager':1,'total':1};
+var NON_NAME_CELLS={'باطنه':1,'باطنة':1,'نسا وتوليد':1,'نساء وتوليد':1,'مخ واعصاب':1,'مخ وأعصاب':1,'جراحه عامه':1,'جراحة عامة':1,'انف واذن':1,'أنف وأذن':1,'مسالك بوليه':1,'مسالك بولية':1,'طب اطفال':1,'طب أطفال':1,'امراض صدر':1,'أمراض صدر':1,'امراض قلب':1,'أمراض قلب':1,'بنها':1,'طوخ':1,'قليوب':1,'كفر شكر':1,'شبين القناطر':1,'القناطر الخيريه':1,'القناطر الخيرية':1,'internal medicine':1,'general surgery':1,'pediatrics':1,'gynecology':1,'neurology':1,'orthopedics':1,'dermatology':1,'cardiology':1,'chest':1,'ent':1,'gp':1};
+function isNameLike(raw){
+  var s=cleanName(raw);
+  if(!s || s.length<4) return false;
+  if(s.indexOf(':')>-1 || s.indexOf('：')>-1) return false;
+  if(BAD_PHRASE.test(s)) return false;
+  var words=s.split(/\s+/).filter(Boolean);
+  if(words.length<2 || words.length>6) return false;
+  var norm=normAr(s);
+  if(NON_NAME_CELLS[norm] || NON_NAME_CELLS[s.toLowerCase()]) return false;
+  /* any header word as a token -> not a person name */
+  for(var i=0;i<words.length;i++){
+    if(HEADER_WORDS[normAr(words[i])] || HEADER_WORDS[words[i].toLowerCase()]) return false;
+  }
+  if(/^[\d\s+\-()\/]+$/.test(s)) return false;
+  var arabic=(s.match(/[\u0600-\u06FF]/g)||[]).length;
+  var latin=(s.match(/[A-Za-z]/g)||[]).length;
+  var digits=(s.match(/\d/g)||[]).length;
+  if(digits>2) return false;
+  if(arabic>0){
+    /* mostly Arabic letters, each word at least 2 chars */
+    if(arabic < (arabic+latin)*0.7) return false;
+    for(var j=0;j<words.length;j++){ if(words[j].replace(/[^\u0600-\u06FF]/g,'').length<2 && normAr(words[j])!=='ابو') return false; }
+    return true;
+  }
+  /* English name: 2+ alphabetic words */
+  if(latin < s.replace(/\s/g,'').length*0.8) return false;
+  for(var k=0;k<words.length;k++){ if(!/^[A-Za-z][A-Za-z.'-]*$/.test(words[k]) || words[k].length<2) return false; }
+  return true;
+}
+var NAME_HEADER=/اسم\s*(الدكتور|الطبيب)?|الدكتور|الطبيب|doctor\s*name|employee\s*name|full\s*name|^\s*name\s*$/i;
+var BAD_HEADER=/تخصص|منطقه|منطقة|كود|عنوان|تليفون|هاتف|موبايل|تصنيف|فئه|فئة|محافظه|محافظة|مدينه|مدينة|عياده|عيادة|مستشفي|مستشفى|specialt|area|code|class|brick|territory|address|phone|mobile|region|city|clinic|hospital|manager|supervisor|target|sales|stock|visit|date|التاريخ|الشهر|month/i;
+
+var SPEC_MAP={'im':'Internal Medicine','internal medicine':'Internal Medicine','neuro':'Neurology','neurology':'Neurology',
+'neurosurgery':'Neurosurgery','neuropedia':'Neuropedia','psychiatry':'Psychiatry','pedia':'Pediatrics','pediatrics':'Pediatrics',
+'paediatrics':'Pediatrics','ent':'ENT','ortho':'Orthopedics','orthopedics':'Orthopedics','orthopaedics':'Orthopedics',
+'gp':'GP','chest':'Chest','derma':'Dermatology','dermatology':'Dermatology','gyna':'Gynecology','gynecology':'Gynecology',
+'gynaecology':'Gynecology','vascular':'Vascular','geriatrics':'Geriatrics','باطنة':'Internal Medicine','باطنه':'Internal Medicine','مخ واعصاب':'Neurology','مخ وأعصاب':'Neurology','عظام':'Orthopedics','اطفال':'Pediatrics','أطفال':'Pediatrics','نسا':'Gynecology','نساء وتوليد':'Gynecology','جلدية':'Dermatology','جلديه':'Dermatology','صدر':'Chest','انف واذن':'ENT','أنف وأذن':'ENT'};
+function mapSpecialty(raw){
+  if(!raw) return '';
+  var k=raw.toString().trim().toLowerCase();
+  return SPEC_MAP[k]||'';
+}
+/* name cell from an explicit Doctor column: single names (e.g. باهر) are real doctors */
+function isDoctorCellName(raw){
+  var s=cleanName(raw);
+  if(!s || s.length<2) return false;
+  if(s.indexOf(':')>-1 || s.indexOf('：')>-1) return false;
+  if(BAD_PHRASE.test(s)) return false;
+  var words=s.split(/\s+/).filter(Boolean);
+  if(words.length<1 || words.length>6) return false;
+  for(var i=0;i<words.length;i++){
+    if(HEADER_WORDS[normAr(words[i])] || HEADER_WORDS[words[i].toLowerCase()]) return false;
+  }
+  if(/^[\d\s+\-()\/]+$/.test(s)) return false;
+  var arabic=(s.match(/[\u0600-\u06FF]/g)||[]).length;
+  var latin=(s.match(/[A-Za-z]/g)||[]).length;
+  if(arabic>0) return arabic>=(arabic+latin)*0.7;
+  return latin>=2 && words.every(function(w){return /^[A-Za-z][A-Za-z.'-]*$/.test(w);});
+}
+/* grid: array of row objects {colIndex: value}. Pick doctor-name column(s). */
+function namesFromGrid(grid){
+  if(!grid || !grid.length) return [];
+  /* 1) explicit header row anywhere (company List Report): Doctor + Speciality columns */
+  for(var hr=0;hr<grid.length;hr++){
+    var docCol=-1, specCol=-1, row=grid[hr];
+    Object.keys(row).forEach(function(k){
+      var v=(row[k]||'').toString().trim();
+      var lv=v.toLowerCase();
+      if(lv==='doctor' || v==='اسم الدكتور' || v==='اسم الطبيب') docCol=parseInt(k,10);
+      if(lv==='speciality' || lv==='specialty' || v==='التخصص') specCol=parseInt(k,10);
+    });
+    if(docCol>-1 && specCol>-1){
+      var exact=[];
+      for(var r=hr+1;r<grid.length;r++){
+        var nm=(grid[r][docCol]||'').toString().trim();
+        if(isDoctorCellName(nm)){
+          exact.push({name:cleanName(nm), spec:mapSpecialty(grid[r][specCol]), doctorCol:true});
+        }
+      }
+      if(exact.length) return exact;
+    }
+  }
+  /* 2) column scoring fallback */
+  var maxCol=-1;
+  grid.forEach(function(row){ Object.keys(row).forEach(function(k){ var c=parseInt(k,10); if(c>maxCol)maxCol=c; }); });
+  var best=null;
+  for(var col=0;col<=maxCol;col++){
+    var nameCells=[], seen={}, distinct=0, nonempty=0, headerBonus=0, badHeader=false;
+    for(var r2=0;r2<grid.length;r2++){
+      var v=(grid[r2][col]||'').toString().trim();
+      if(!v) continue;
+      nonempty++;
+      if(r2<20){
+        if(NAME_HEADER.test(v) && !isNameLike(v)) headerBonus=50;
+        if(BAD_HEADER.test(v) && !isNameLike(v)) badHeader=true;
+      }
+      if(isNameLike(v)){
+        nameCells.push(cleanName(v));
+        var key=normAr(v);
+        if(!seen[key]){seen[key]=1;distinct++;}
+      }
+    }
+    if(badHeader && !headerBonus) continue;
+    var dup=nameCells.length-distinct;
+    var score=distinct*10 + nameCells.length - dup*3 + headerBonus - Math.max(0,nonempty-nameCells.length)*0.5;
+    if(nameCells.length && (!best || score>best.score)) best={col:col,score:score,names:nameCells,distinct:distinct,headerBonus:headerBonus};
+  }
+  if(best && (best.distinct>=3 || (best.distinct>=2 && best.headerBonus) || (best.distinct>=1 && grid.length<=3))){
+    return best.names.map(function(n){return {name:n,spec:''};});
+  }
+  /* 3) fallback: every name-like cell in the sheet, deduped */
+  var out=[], seenAll={};
+  grid.forEach(function(row){
+    Object.keys(row).forEach(function(k){
+      var v=(row[k]||'').toString().trim();
+      if(isNameLike(v)){
+        var key=normAr(v);
+        if(!seenAll[key]){seenAll[key]=1;out.push({name:cleanName(v),spec:''});}
+      }
+    });
+  });
+  return out;
 }
 var LETTER={'ا':'a','ب':'b','ت':'t','ث':'th','ج':'g','ح':'h','خ':'kh','د':'d','ذ':'z','ر':'r','ز':'z','س':'s',
 'ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n',
@@ -1708,23 +1839,39 @@ function renderStatus(){
   } else { btn.textContent='⬆ Import Doctors'; status.textContent=''; }
 }
 function save(){ try{localStorage.setItem(LS_KEY,JSON.stringify(doctors));}catch(e){} }
+/* purge garbage imported by older parser (titles/headers like "Employee List Data:") */
+(function(){
+  var before=doctors.length;
+  doctors=doctors.filter(function(d){ return d && isDoctorCellName(d.ar||d.en) && (d.en||'').indexOf(':')<0 && !BAD_PHRASE.test(d.en||''); });
+  if(doctors.length!==before) save();
+})();
 renderStatus();
 
 /* ----- parsing ----- */
 var HEADER=/^(الاسم|اسم|اسم الدكتور|الدكتور|name|doctor|doctor name|full name|الطبيب)$/i;
 function addNames(list){
-  var seen={},added=0;
-  doctors.forEach(function(d){seen[normAr(d.ar||d.en)]=1;});
-  list.forEach(function(raw){
+  var byKey={},added=0;
+  doctors.forEach(function(d){byKey[normAr(d.ar||d.en)]=d;});
+  list.forEach(function(item){
+    var raw=(item&&typeof item==='object')?item.name:item;
+    var spec=(item&&typeof item==='object')?(item.spec||''):'';
+    var fromDocCol=!!(item&&typeof item==='object'&&item.doctorCol);
     var ar=cleanName(raw);
     if(!ar || ar.length<2) return;
+    if(fromDocCol){ if(!isDoctorCellName(ar)) return; }
+    else if(!isNameLike(ar)) return;
     if(HEADER.test(ar.trim())) return;
     if(/^[\d\s+\-()]+$/.test(ar)) return; /* phone / number only */
     var key=normAr(ar);
-    if(seen[key]) return;
+    if(byKey[key]){
+      if(spec && !byKey[key].spec) byKey[key].spec=spec;
+      return;
+    }
     var en=toEnglish(ar);
     if(!en) return;
-    seen[key]=1; doctors.push({ar:ar,en:en}); added++;
+    var rec={ar:ar,en:en};
+    if(spec) rec.spec=spec;
+    byKey[key]=rec; doctors.push(rec); added++;
   });
   doctors.sort(function(a,b){return a.en.localeCompare(b.en);});
   save(); renderStatus();
@@ -1744,19 +1891,12 @@ function splitCsvLine(line){
 function namesFromText(text){
   var lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(function(l){return l.trim();});
   if(!lines.length) return [];
-  var first=splitCsvLine(lines[0]);
-  var col=0, start=0;
-  for(var i=0;i<first.length;i++){
-    if(HEADER.test(first[i].trim())||/اسم|name/i.test(first[i])){ col=i; start=1; break; }
-  }
-  if(start===0 && first.length>1 && HEADER.test(first[0].trim())) start=1;
-  var names=[];
-  for(var r=start;r<lines.length;r++){
-    var cells=splitCsvLine(lines[r]);
-    var v=cells[col]!==undefined&&cells[col]!==''?cells[col]:cells[0];
-    if(v) names.push(v);
-  }
-  return names;
+  var grid=lines.map(function(line){
+    var cells=splitCsvLine(line), row={};
+    cells.forEach(function(v,i){ row[i]=v; });
+    return row;
+  });
+  return namesFromGrid(grid);
 }
 function namesFromJson(obj){
   var out=[];
@@ -1775,16 +1915,16 @@ function namesFromJson(obj){
   walk(obj,0);
   return out;
 }
-/* minimal .xlsx reader: unzip (deflate-raw) + sharedStrings + first sheet, first/name column */
-function unzipEntry(buf,name){
+/* minimal .xlsx reader v1.34: unzip (deflate-raw) + sharedStrings + ALL sheets,
+   doctor-name column chosen by scoring (company lists have title/header rows) */
+function zipEntries(buf){
   var dv=new DataView(buf), u8=new Uint8Array(buf);
-  /* find End Of Central Directory */
   var eocd=-1;
   for(var i=u8.length-22;i>=Math.max(0,u8.length-66000);i--){
     if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}
   }
-  if(eocd<0) return Promise.reject(new Error('zip'));
-  var count=dv.getUint16(eocd+10,true), off=dv.getUint32(eocd+16,true);
+  if(eocd<0) throw new Error('zip');
+  var count=dv.getUint16(eocd+10,true), off=dv.getUint32(eocd+16,true), entries={};
   for(var n=0;n<count;n++){
     if(dv.getUint32(off,true)!==0x02014b50) break;
     var method=dv.getUint16(off+10,true);
@@ -1792,32 +1932,62 @@ function unzipEntry(buf,name){
     var nameLen=dv.getUint16(off+28,true), extraLen=dv.getUint16(off+30,true), commentLen=dv.getUint16(off+32,true);
     var localOff=dv.getUint32(off+42,true);
     var fname=new TextDecoder().decode(u8.slice(off+46,off+46+nameLen));
-    if(fname===name){
-      var lNameLen=dv.getUint16(localOff+26,true), lExtraLen=dv.getUint16(localOff+28,true);
-      var dataStart=localOff+30+lNameLen+lExtraLen;
-      var comp=u8.slice(dataStart,dataStart+compSize);
-      if(method===0) return Promise.resolve(comp.buffer);
-      if(typeof DecompressionStream==='undefined') return Promise.reject(new Error('no-decompress'));
-      var ds=new DecompressionStream('deflate-raw');
-      var stream=new Blob([comp]).stream().pipeThrough(ds);
-      return new Response(stream).arrayBuffer();
-    }
+    entries[fname]={method:method,compSize:compSize,localOff:localOff};
     off+=46+nameLen+extraLen+commentLen;
   }
-  return Promise.resolve(null);
+  return {entries:entries,dv:dv,u8:u8};
+}
+function unzipEntry(zip,name){
+  var e=zip.entries[name];
+  if(!e) return Promise.resolve(null);
+  var dv=zip.dv,u8=zip.u8;
+  var lNameLen=dv.getUint16(e.localOff+26,true), lExtraLen=dv.getUint16(e.localOff+28,true);
+  var dataStart=e.localOff+30+lNameLen+lExtraLen;
+  var comp=u8.slice(dataStart,dataStart+e.compSize);
+  if(e.method===0) return Promise.resolve(comp.buffer);
+  if(typeof DecompressionStream==='undefined') return Promise.reject(new Error('no-decompress'));
+  var ds=new DecompressionStream('deflate-raw');
+  var stream=new Blob([comp]).stream().pipeThrough(ds);
+  return new Response(stream).arrayBuffer();
 }
 function xmlText(xml){
-  var doc=new DOMParser().parseFromString(xml,'text/xml');
-  return doc;
+  return new DOMParser().parseFromString(xml,'text/xml');
+}
+function sheetGrid(doc,shared){
+  var rows=doc.getElementsByTagName('row'), grid=[];
+  for(var r=0;r<rows.length;r++){
+    var cells=rows[r].getElementsByTagName('c'), row={};
+    for(var c=0;c<cells.length;c++){
+      var ref=cells[c].getAttribute('r')||'';
+      var colLetters=(ref.match(/^[A-Z]+/)||['A'])[0];
+      var col=0; for(var k=0;k<colLetters.length;k++) col=col*26+(colLetters.charCodeAt(k)-64);
+      col-=1;
+      var t=cells[c].getAttribute('t');
+      var vEl=cells[c].getElementsByTagName('v')[0];
+      var isEl=cells[c].getElementsByTagName('is')[0];
+      var val='';
+      if(t==='s'&&vEl) val=shared[parseInt(vEl.textContent,10)]||'';
+      else if(isEl){ var tt=isEl.getElementsByTagName('t'); for(var m=0;m<tt.length;m++) val+=tt[m].textContent; }
+      else if(vEl) val=vEl.textContent;
+      row[col]=(val||'').toString().trim();
+    }
+    grid.push(row);
+  }
+  return grid;
 }
 function namesFromXlsx(buf){
-  return Promise.all([
-    unzipEntry(buf,'xl/sharedStrings.xml').catch(function(){return null;}),
-    unzipEntry(buf,'xl/worksheets/sheet1.xml')
-  ]).then(function(parts){
+  var zip;
+  try{ zip=zipEntries(buf); }catch(e){ return Promise.reject(e); }
+  var sheetNames=Object.keys(zip.entries).filter(function(n){
+    return /^xl\/worksheets\/sheet\d+\.xml$/.test(n);
+  }).sort(function(a,b){
+    return parseInt(a.match(/sheet(\d+)/)[1],10)-parseInt(b.match(/sheet(\d+)/)[1],10);
+  });
+  if(!sheetNames.length) return Promise.reject(new Error('sheet'));
+  return unzipEntry(zip,'xl/sharedStrings.xml').catch(function(){return null;}).then(function(sharedBuf){
     var shared=[];
-    if(parts[0]){
-      var sdoc=xmlText(new TextDecoder().decode(parts[0]));
+    if(sharedBuf){
+      var sdoc=xmlText(new TextDecoder().decode(sharedBuf));
       var sis=sdoc.getElementsByTagName('si');
       for(var i=0;i<sis.length;i++){
         var ts=sis[i].getElementsByTagName('t'), txt='';
@@ -1825,39 +1995,22 @@ function namesFromXlsx(buf){
         shared.push(txt);
       }
     }
-    if(!parts[1]) throw new Error('sheet');
-    var doc=xmlText(new TextDecoder().decode(parts[1]));
-    var rows=doc.getElementsByTagName('row'), grid=[];
-    for(var r=0;r<rows.length;r++){
-      var cells=rows[r].getElementsByTagName('c'), row={};
-      for(var c=0;c<cells.length;c++){
-        var ref=cells[c].getAttribute('r')||'';
-        var colLetters=(ref.match(/^[A-Z]+/)||['A'])[0];
-        var col=0; for(var k=0;k<colLetters.length;k++) col=col*26+(colLetters.charCodeAt(k)-64);
-        col-=1;
-        var t=cells[c].getAttribute('t');
-        var vEl=cells[c].getElementsByTagName('v')[0];
-        var isEl=cells[c].getElementsByTagName('is')[0];
-        var val='';
-        if(t==='s'&&vEl) val=shared[parseInt(vEl.textContent,10)]||'';
-        else if(isEl){ var tt=isEl.getElementsByTagName('t'); for(var m=0;m<tt.length;m++) val+=tt[m].textContent; }
-        else if(vEl) val=vEl.textContent;
-        row[col]=val.trim();
-      }
-      grid.push(row);
-    }
-    if(!grid.length) return [];
-    var nameCol=0,startRow=0;
-    var firstRow=grid[0];
-    Object.keys(firstRow).forEach(function(k){
-      if(HEADER.test((firstRow[k]||'').trim())||/اسم|name/i.test(firstRow[k]||'')){nameCol=parseInt(k,10);startRow=1;}
+    return Promise.all(sheetNames.map(function(n){
+      return unzipEntry(zip,n).then(function(b){
+        if(!b) return [];
+        return namesFromGrid(sheetGrid(xmlText(new TextDecoder().decode(b)),shared));
+      }).catch(function(){return [];});
+    })).then(function(perSheet){
+      var out=[], seen={};
+      perSheet.forEach(function(names){
+        names.forEach(function(item){
+          var nm=(item&&typeof item==='object')?item.name:item;
+          var key=normAr(nm);
+          if(!seen[key]){seen[key]=1;out.push(item);}
+        });
+      });
+      return out;
     });
-    var names=[];
-    for(var r2=startRow;r2<grid.length;r2++){
-      var v=grid[r2][nameCol];
-      if(v) names.push(v);
-    }
-    return names;
   });
 }
 
@@ -1906,7 +2059,8 @@ function showDrop(){
   activeIdx=-1;
   drop.innerHTML=currentMatches.map(function(d,i){
     return '<button type="button" class="doc-opt" data-i="'+i+'"><span class="doc-en">'+
-      d.en.replace(/</g,'&lt;')+'</span><span class="doc-ar" dir="rtl" lang="ar">'+
+      d.en.replace(/</g,'&lt;')+(d.spec?' <small style="opacity:.65;font-weight:600">· '+d.spec.replace(/</g,'&lt;')+'</small>':'')+
+      '</span><span class="doc-ar" dir="rtl" lang="ar">'+
       (d.ar||'').replace(/</g,'&lt;')+'</span></button>';
   }).join('');
   drop.hidden=false;
@@ -1918,6 +2072,15 @@ function showDrop(){
 function pick(i){
   var d=currentMatches[i]; if(!d) return;
   input.value=d.en;
+  if(d.spec){
+    var sel=document.getElementById('docSpec');
+    if(sel){
+      for(var o=0;o<sel.options.length;o++){
+        if(sel.options[o].value===d.spec || sel.options[o].text===d.spec){ sel.value=sel.options[o].value; break; }
+      }
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+  }
   hideDrop();
   input.focus();
   input.dispatchEvent(new Event('input',{bubbles:true}));
