@@ -140,6 +140,19 @@ h1{font-family:Archivo,sans-serif;font-size:clamp(30px,5.5vw,52px);font-weight:9
 .setup label{flex:1 1 200px;display:flex;flex-direction:column;gap:6px;font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--navy)}
 .setup input,.setup select{font:inherit;font-weight:700;font-size:17px;padding:13px 15px;border:2px solid var(--line);border-radius:13px;color:var(--ink);background:#fbfdff;min-height:52px;text-transform:none;letter-spacing:0}
 .setup input:focus,.setup select:focus{outline:none;border-color:var(--co2)}
+
+.doc-label-row{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;white-space:nowrap}
+.import-btn{font:inherit;font-size:11px;white-space:nowrap;font-weight:900;letter-spacing:.04em;text-transform:none;color:var(--co2,#0e9bb5);background:#eef7f9;border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;line-height:1.2}
+.import-btn:active{transform:scale(.97)}
+#importStatus{font-size:11.5px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--mut)}
+#importStatus button{border:0;background:none;color:var(--mut);font-size:14px;font-weight:900;cursor:pointer;padding:0 2px;line-height:1}
+.doc-wrap{position:relative;display:block}
+.doc-wrap input{width:100%;box-sizing:border-box}
+.doc-drop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:#fff;border:2px solid var(--line);border-radius:13px;box-shadow:0 14px 34px rgba(10,37,64,.18);max-height:264px;overflow:auto;padding:5px}
+.doc-drop[hidden]{display:none}
+.doc-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;font:inherit;font-weight:800;font-size:16px;letter-spacing:0;text-transform:none;color:var(--ink);background:none;border:0;border-radius:9px;padding:10px 12px;cursor:pointer}
+.doc-opt:hover,.doc-opt.active{background:#eef7f9}
+.doc-opt .doc-ar{font-size:13.5px;font-weight:700;color:var(--mut);white-space:nowrap}
 .setup .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .btn-co{background:var(--cograd);color:#fff;font-weight:900;font-size:16px;padding:13px 24px;border-radius:999px;min-height:50px}
 .btn-ghost{background:#fff;color:var(--navy);border:2px solid var(--line);font-weight:900;font-size:16px;padding:13px 22px;border-radius:999px;min-height:50px}
@@ -426,7 +439,7 @@ td .en,th .en{font-weight:800}
     <h2>Prepare for Your Visit</h2>
     <p>Enter the doctor&rsquo;s name and specialty — the slides themselves change for that specialty: the problem, the benefits, the right patient and the closing question. Optional, and it stays on this device for this visit only.</p>
     <div class="row">
-      <label>Doctor Name<input id="docName" type="text" placeholder="e.g. Ahmed Sami" autocomplete="off"></label>
+      <label class="doc-label"><span class="doc-label-row">Doctor Name<button type="button" class="import-btn" id="importDoctorsBtn" title="Import your doctors list (.txt, .csv, .json, .xlsx)">⬆ Import Doctors</button><span id="importStatus"></span></span><span class="doc-wrap"><input id="docName" type="text" placeholder="e.g. Ahmed Sami" autocomplete="off"><span class="doc-drop" id="docDrop" hidden></span></span></label><input type="file" id="importDoctorsFile" accept=".txt,.csv,.json,.xlsx,text/plain,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
       <label>Specialty<select id="docSpec">
         <option value="">Select specialty</option>
         <option>Neurology</option><option>Neurosurgery</option><option>Neuropedia</option><option>Psychiatry</option><option>Internal Medicine</option>
@@ -1469,6 +1482,470 @@ document.addEventListener('keydown',function(e){
   if(cur<0||!document.getElementById('deck').classList.contains('on'))return;
   if(e.key==='ArrowRight')move(1); if(e.key==='ArrowLeft')move(-1); if(e.key==='Escape')closeDeck();
 });
+/* ---------- Import doctors list (Arabic -> English) + autocomplete ----------
+   The imported list stays on this device only (localStorage). Nothing is uploaded. */
+(function(){
+var LS_KEY='detailingAidDoctorsV1';
+var doctors=[]; /* [{ar:'أحمد سامي', en:'Ahmed Sami'}] */
+try{var saved=JSON.parse(localStorage.getItem(LS_KEY)||'[]'); if(Array.isArray(saved)) doctors=saved.filter(function(d){return d&&d.en});}catch(e){}
+
+var input=document.getElementById('docName');
+var btn=document.getElementById('importDoctorsBtn');
+var fileIn=document.getElementById('importDoctorsFile');
+var status=document.getElementById('importStatus');
+var drop=document.getElementById('docDrop');
+if(!input||!btn||!fileIn||!drop) return;
+
+/* ----- Arabic name dictionary (Egyptian spellings) ----- */
+var NAMES={
+'أحمد':'Ahmed','احمد':'Ahmed','محمد':'Mohamed','محمود':'Mahmoud','مصطفى':'Mostafa','مصطفي':'Mostafa',
+'إبراهيم':'Ibrahim','ابراهيم':'Ibrahim','خالد':'Khaled','طارق':'Tarek','هاني':'Hany','عمرو':'Amr','عمر':'Omar',
+'علي':'Ali','على':'Ali','حسن':'Hassan','حسين':'Hussein','أسامة':'Osama','اسامة':'Osama','أيمن':'Ayman','ايمن':'Ayman',
+'أشرف':'Ashraf','اشرف':'Ashraf','مدحت':'Medhat','مجدي':'Magdy','سامر':'Samer','وائل':'Wael','حسام':'Hossam',
+'هشام':'Hesham','كريم':'Karim','شريف':'Sherif','عادل':'Adel','نبيل':'Nabil','عصام':'Essam','عماد':'Emad',
+'إيهاب':'Ehab','ايهاب':'Ehab','إسلام':'Islam','اسلام':'Islam','ياسر':'Yasser','وليد':'Walid','رامي':'Ramy',
+'فتحي':'Fathy','سامي':'Sami','هيثم':'Haitham','رؤوف':'Raouf','فهمي':'Fahmy','فاروق':'Farouk','الفارسي':'El Farsi',
+'عبدالعليم':'Abdelalim','عوض':'Awad','دبور':'Dabour','البير':'Elbir','إلبير':'Elbir','حماد':'Hammad','عزب':'Azab',
+'حجازي':'Hegazy','العجوز':'El Agouz','ميشيل':'Michael','النمر':'El Nemr','باهر':'Baher','الدسوقي':'El Desouky',
+'الشيخ':'El Sheikh','الغريب':'El Gharib','شوقي':'Shawky','المليجي':'El Meligy','مختار':'Mokhtar','عطية':'Attia',
+'إيمان':'Iman','ايمان':'Iman','المهدي':'El Mahdy','فرج':'Farag','سالم':'Salem','صبري':'Sabry','سعيد':'Said',
+'أبو':'Abou','ابو':'Abou','النصر':'El Nasr','عيسى':'Eissa','عيسي':'Eissa','خليل':'Khalil','عبدالظاهر':'Abdelzaher',
+'جاد':'Gad','الهباء':'El Habaa','بديع':'Badie','غلاب':'Ghallab','عفيفي':'Afify','فوزي':'Fawzy','شبل':'Shebl',
+'عثمان':'Osman','مصبح':'Mosbeh','عويس':'Oweis','ونيس':'Wanis','نظمي':'Nazmy','حريزي':'Harizy','مرفت':'Mervat',
+'لويس':'Louis','شاهيناز':'Shahinaz','فؤاد':'Fouad','بركات':'Barakat','مادين':'Madin','إبراهيم':'Ibrahim',
+'أبوحامد':'Abou Hamed','حامد':'Hamed','أبورومية':'Abou Romia','رومية':'Romia','كامل':'Kamel','الشاذلي':'El Shazly',
+'عزوز':'Azouz','مهدي':'Mahdy','معرج':'Maarag','الشعراوي':'El Sharawy','ولاء':'Walaa','جندي':'Gendy','سرايا':'Saraya',
+'زيد':'Zayed','عمادالدين':'Emad El Din','الدين':'El Din','رمضان':'Ramadan','حربي':'Harby','مغاوري':'Maghawry',
+'السيد':'El Sayed','سيد':'Sayed','الشريف':'El Sherif','النجار':'El Naggar','الحداد':'El Haddad','الخولي':'El Khouly',
+'الشرقاوي':'El Sharkawy','المنصوري':'El Mansoury','الحسيني':'El Husseiny','الزهراء':'El Zahraa','فاطمة':'Fatma',
+'شيماء':'Shaimaa','مريم':'Mariam','سارة':'Sara','ساره':'Sara','نور':'Nour','هدى':'Hoda','هدي':'Hoda','منى':'Mona',
+'مني':'Mona','دينا':'Dina','رانيا':'Rania','هبة':'Heba','هبه':'Heba','أسماء':'Asmaa','اسماء':'Asmaa','إسراء':'Esraa',
+'اسراء':'Esraa','آية':'Aya','اية':'Aya','ايه':'Aya','دعاء':'Doaa','وفاء':'Wafaa','سناء':'Sanaa','هناء':'Hanaa',
+'صفاء':'Safaa','رجاء':'Ragaa','نجلاء':'Naglaa','أمل':'Amal','امل':'Amal','سحر':'Sahar','عبير':'Abeer','رشا':'Rasha',
+'مها':'Maha','نهى':'Noha','نهي':'Noha','لمياء':'Lamiaa','غادة':'Ghada','غاده':'Ghada','إيمان':'Iman','أماني':'Amany',
+'اماني':'Amany','سلمى':'Salma','سلمي':'Salma','ياسمين':'Yasmine','نادية':'Nadia','ناديه':'Nadia','سامية':'Samia',
+'ساميه':'Samia','حنان':'Hanan','سوسن':'Sawsan','كوثر':'Kawthar','زينب':'Zainab','خديجة':'Khadiga','عائشة':'Aisha',
+'عايشة':'Aisha','ريم':'Reem','رنا':'Rana','دنيا':'Donia','آلاء':'Alaa','الاء':'Alaa','بسمة':'Basma','بسمه':'Basma',
+'يوسف':'Youssef','يوسف':'Youssef','كريم':'Karim','عبدالرحمن':'Abdelrahman','عبدالله':'Abdullah','عبدالقادر':'Abdelqader',
+'عبدالحليم':'Abdelhalim','عبدالعزيز':'Abdelaziz','عبدالمنعم':'Abdelmoneim','عبدالفتاح':'Abdelfattah','عبدالنبي':'Abdelnaby',
+'عبدالمجيد':'Abdelmagid','عبدالجيد':'Abdelgeid','عبدالحميد':'Abdelhamid','عبدالسلام':'Abdelsalam','عبدالرازق':'Abdelrazek',
+'عبدالوهاب':'Abdelwahab','عبدالغني':'Abdelghany','عبدالكريم':'Abdelkarim','عبداللطيف':'Abdallatif','عبدالستار':'Abdelsattar',
+'عبدالباسط':'Abdelbaset','عبدالشافي':'Abdelshafy','عبدالهادي':'Abdelhady','عبدالمحسن':'Abdelmohsen','عبدالخالق':'Abdelkhalek',
+'عبدالرؤوف':'Abdelraouf','عبدالسميع':'Abdelsamie','عبدالحكيم':'Abdelhakim','عبدالجواد':'Abdelgawad','عبدالعظيم':'Abdelazim',
+'عبدالحفيظ':'Abdelhafiz','عبدالوارث':'Abdelwareth','عبدالباقي':'Abdelbaky','عبدالغفور':'Abdelghafour','عبدالرحيم':'Abdelrahim',
+'عبدالمالك':'Abdelmalek','عبدالملك':'Abdelmalek','عبدالولي':'Abdelwaly','عبدالصمد':'Abdelsamad','عبدالعال':'Abdelal',
+'صلاح':'Salah','جمال':'Gamal','كمال':'Kamal','جلال':'Galal','بلال':'Bilal','طلال':'Talal','هلال':'Hilal',
+'أنور':'Anwar','انور':'Anwar','أكرم':'Akram','اكرم':'Akram','أمجد':'Amgad','امجد':'Amgad','أيوب':'Ayoub',
+'إسماعيل':'Ismail','اسماعيل':'Ismail','إسحاق':'Ishak','اسحاق':'Ishak','يعقوب':'Yacoub','موسى':'Mousa','موسي':'Mousa',
+'عيسى':'Eissa','يحيى':'Yehia','يحيي':'Yehia','زكريا':'Zakaria','سليمان':'Soliman','داود':'Daoud','هارون':'Haroun',
+'أيمن':'Ayman','أمين':'Amin','امين':'Amin','أمير':'Amir','امير':'Amir','أسعد':'Asaad','اسعد':'Asaad',
+'باسم':'Basem','تامر':'Tamer','ثروت':'Tharwat','جابر':'Gaber','حاتم':'Hatem','حازم':'Hazem','حبيب':'Habib',
+'حجاج':'Haggag','حسان':'Hassan','حسني':'Hosny','حسيني':'Husseiny','حمدي':'Hamdy','حمزة':'Hamza','حمزه':'Hamza',
+'خليل':'Khalil','خميس':'Khamis','رأفت':'Raafat','رافت':'Raafat','رجب':'Ragab','رشاد':'Rashad','رشدي':'Roshdy',
+'رضا':'Reda','رضوان':'Radwan','رفعت':'Refaat','رمزي':'Ramzy','زكي':'Zaki','زكريا':'Zakaria','زياد':'Ziad',
+'سالم':'Salem','سامح':'Sameh','سعد':'Saad','سعيد':'Said','سلامة':'Salama','سلامه':'Salama','سليم':'Selim',
+'سمير':'Samir','سيد':'Sayed','شاكر':'Shaker','شعبان':'Shaaban','شكري':'Shoukry','شهاب':'Shehab','صباح':'Sabah',
+'صبحي':'Sobhy','صديق':'Sedik','صلاح':'Salah','ضياء':'Diaa','طلعت':'Talaat','ظريف':'Zarif','عابد':'Abed',
+'عادل':'Adel','عارف':'Aref','عاصم':'Asem','عامر':'Amer','عباس':'Abbas','عبد':'Abdel','عبدال':'Abdel',
+'عبدو':'Abdo','عبده':'Abdo','عثمان':'Osman','عدلي':'Adly','عرفة':'Arafa','عرفه':'Arafa','عزت':'Ezzat',
+'عزمي':'Azmy','عزيز':'Aziz','عصمت':'Esmat','عطا':'Atta','عطية':'Attia','عفيفي':'Afify','علاء':'Alaa',
+'علام':'Allam','علي':'Ali','عمار':'Ammar','عمر':'Omar','عمران':'Omran','عنتر':'Antar','عوض':'Awad',
+'عوني':'Awny','عيسى':'Eissa','غالي':'Ghaly','غانم':'Ghanem','غريب':'Gharib','فؤاد':'Fouad','فارس':'Fares',
+'فاروق':'Farouk','فاضل':'Fadel','فايز':'Fayez','فتحي':'Fathy','فتوح':'Fatouh','فخري':'Fakhry','فرج':'Farag',
+'فريد':'Farid','فضل':'Fadl','فكري':'Fikry','فهمي':'Fahmy','فوزي':'Fawzy','فيصل':'Faisal','قاسم':'Kasem',
+'قدري':'Kadry','قرني':'Karany','قطب':'Kotb','قناوي':'Kenawy','كامل':'Kamel','كريم':'Karim','كمال':'Kamal',
+'لطفي':'Lotfy','ماجد':'Maged','ماهر':'Maher','مأمون':'Maamoun','مامون':'Maamoun','مجدي':'Magdy','محب':'Moheb',
+'محسن':'Mohsen','محفوظ':'Mahfouz','محمد':'Mohamed','محمود':'Mahmoud','محيي':'Mohy','مختار':'Mokhtar','مدحت':'Medhat',
+'مراد':'Morad','مرسي':'Morsy','مروان':'Marwan','مسعود':'Masoud','مشالي':'Meshally','مصطفى':'Mostafa','مصطفي':'Mostafa',
+'مطاوع':'Metawa','معوض':'Moawad','مغاوري':'Maghawry','مفتاح':'Meftah','مقبول':'Makboul','مكرم':'Makram','ملاك':'Malak',
+'ممدوح':'Mamdouh','منصور':'Mansour','منير':'Mounir','مهاب':'Mohab','مهران':'Mahran','موسى':'Mousa','موسي':'Mousa',
+'ميخائيل':'Mikhael','مينا':'Mina','ناجي':'Nagy','نادر':'Nader','ناصر':'Nasser','نبيل':'Nabil','نجاح':'Nagah',
+'نجيب':'Naguib','ندا':'Nada','نديم':'Nadim','نزيه':'Nazih','نسيم':'Nassim','نشأت':'Nashaat','نصر':'Nasr',
+'نصري':'Nasry','نعيم':'Naim','نور':'Nour','نورالدين':'Nour El Din','هاشم':'Hashem','هاني':'Hany','هداية':'Hedaya',
+'هدايه':'Hedaya','هشام':'Hesham','هلال':'Hilal','همام':'Hammam','هنداوي':'Hendawy','هيثم':'Haitham','وائل':'Wael',
+'وجدي':'Wagdy','وحيد':'Wahid','وديع':'Wadie','وسام':'Wessam','وسيم':'Wassim','وصفي':'Wasfy','وليد':'Walid',
+'وهبة':'Wahba','وهبه':'Wahba','ياسر':'Yasser','ياسين':'Yassin','يحيى':'Yehia','يحيي':'Yehia','يسري':'Yousry',
+'يعقوب':'Yacoub','يوسف':'Youssef','يونس':'Younes','يونان':'Younan',
+'البنا':'El Banna','البيومي':'El Bayoumy','التوني':'El Touny','الجمل':'El Gamal','الجنيدي':'El Genidy','الحاج':'El Hag',
+'الحلواني':'El Halawany','الحنفي':'El Hanafy','الخضري':'El Khodary','الخطيب':'El Khatib','الخليل':'El Khalil',
+'الدمرداش':'El Demerdash','الدهشان':'El Dahshan','الرافعي':'El Rafei','الربيعي':'El Rabie','الرزاز':'El Razzaz',
+'الزيات':'El Zayat','الزيدي':'El Zeidy','السباعي':'El Sebaie','السعدني':'El Saadany','السعيد':'El Said',
+'السقا':'El Sakka','السقاف':'El Sakkaf','السلطان':'El Sultan','السماحي':'El Samahy','السنباطي':'El Sonbaty',
+'السيد':'El Sayed','الشاذلي':'El Shazly','الشاعر':'El Shaer','الشامي':'El Shamy','الشبراوي':'El Shabrawy',
+'الشرقاوي':'El Sharkawy','الشريف':'El Sherif','الشعراوي':'El Sharawy','الشعلان':'El Shaalan','الشناوي':'El Shenawy',
+'الشواربي':'El Shawarby','الشيخ':'El Sheikh','الصالحي':'El Salhy','الصاوي':'El Sawy','الصباغ':'El Sabbagh',
+'الصديق':'El Sedik','الصعيدي':'El Saidy','الصغير':'El Saghir','الصفطي':'El Safty','الصلاحي':'El Salahy',
+'الطاهر':'El Taher','الطحان':'El Tahhan','الطويل':'El Tawil','الطيب':'El Tayeb','العادلي':'El Adly',
+'العامري':'El Amry','العبد':'El Abd','العربي':'El Araby','العسال':'El Assal','العشري':'El Ashry','العطار':'El Attar',
+'العفيفي':'El Afify','العقاد':'El Akkad','العلمي':'El Alamy','العلواني':'El Alwany','العلي':'El Ali',
+'العمدة':'El Omda','العمري':'El Omary','العناني':'El Anany','العنزي':'El Anzy','العوضي':'El Awady',
+'العيسوي':'El Essawy','الغامدي':'El Ghamdy','الغزالي':'El Ghazaly','الغنيمي':'El Ghonimy','الفار':'El Far',
+'الفارسي':'El Farsi','الفاضلي':'El Fadly','الفايد':'El Fayed','الفرحاتي':'El Farhaty','الفقي':'El Feky',
+'الفلقي':'El Falaky','الفيومي':'El Fayoumy','القاضي':'El Kady','القاسمي':'El Kasmy','القطان':'El Kattan',
+'القلعي':'El Kalaay','القليوبي':'El Kalyouby','القناوي':'El Kenawy','القيسي':'El Kaisy','الكاشف':'El Kashef',
+'الكبير':'El Kebir','الكردي':'El Kordy','الكفراوي':'El Kafrawy','الكناني':'El Kenany','الكيلاني':'El Kilany',
+'اللبان':'El Labban','الماحي':'El Mahy','المازني':'El Mazny','الماضي':'El Mady','المالكي':'El Malky',
+'الماوردي':'El Mawerdy','المبروك':'El Mabrouk','المتولي':'El Metwally','المجيد':'El Magid','المحمدي':'El Mohamady',
+'المحمودي':'El Mahmoudy','المحيسن':'El Mohaisen','المخزومي':'El Makhzoumy','المدني':'El Madany','المديني':'El Mediny',
+'المرادي':'El Morady','المرزوقي':'El Marzouky','المرشدي':'El Morshedy','المري':'El Merry','المزيني':'El Meziny',
+'المسعودي':'El Masoudy','المسلمي':'El Moslemy','المشالي':'El Meshally','المشرفي':'El Mosharafy','المصري':'El Masry',
+'المصطفى':'El Mostafa','المصطفي':'El Mostafa','المطيري':'El Motairy','المعاذي':'El Maazy','المعلم':'El Moallem',
+'المعمري':'El Maamary','المغربي':'El Maghraby','المغاوري':'El Maghawry','المفتي':'El Mofty','المقدادي':'El Mekdady',
+'المقدسي':'El Makdesy','المقرن':'El Mokren','المقريزي':'El Makrizy','المقوسي':'El Makousy','المقيطيب':'El Mokaitib',
+'المكاوي':'El Makkawy','المكي':'El Makky','الملا':'El Molla','الملاح':'El Mallah','الملاك':'El Malak',
+'الملكي':'El Malky','الملواني':'El Malwany','المناصرة':'El Manasra','المناصير':'El Manasir','المناعي':'El Manaay',
+'المنامي':'El Manamy','المناوي':'El Menawy','المنبجي':'El Manbagy','المنتج':'El Montag','المنتخب':'El Montakhab',
+'المنتصر':'El Montaser','المنتظر':'El Montazar','المنتظم':'El Montazem','المنتقم':'El Montakem','المنتقي':'El Montaky',
+};
+/* compound second parts after عبد / أبو / ابن etc. */
+var AFTER_ABDEL={'الرحمن':'Abdelrahman','الله':'Abdullah','القادر':'Abdelqader','الحليم':'Abdelhalim','العزيز':'Abdelaziz',
+'المنعم':'Abdelmoneim','الفتاح':'Abdelfattah','النبي':'Abdelnaby','المجيد':'Abdelmagid','الجيد':'Abdelgeid',
+'الحميد':'Abdelhamid','السلام':'Abdelsalam','الرازق':'Abdelrazek','الوهاب':'Abdelwahab','الغني':'Abdelghany',
+'الكريم':'Abdelkarim','اللطيف':'Abdallatif','الستار':'Abdelsattar','الباسط':'Abdelbaset','الشافي':'Abdelshafy',
+'الهادي':'Abdelhady','المحسن':'Abdelmohsen','الخالق':'Abdelkhalek','الرؤوف':'Abdelraouf','السميع':'Abdelsamie',
+'الحكيم':'Abdelhakim','الجواد':'Abdelgawad','العظيم':'Abdelazim','الحفيظ':'Abdelhafiz','الوارث':'Abdelwareth',
+'الباقي':'Abdelbaky','الغفور':'Abdelghafour','الرحيم':'Abdelrahim','المالك':'Abdelmalek','الملك':'Abdelmalek',
+'الولي':'Abdelwaly','الصمد':'Abdelsamad','العال':'Abdelal','العليم':'Abdelalim','الظاهر':'Abdelzaher','الحي':'Abdelhay',
+'القيوم':'Abdelqayyoum','القدوس':'Abdelqoddous','المؤمن':'Abdelmoemen','المهيمن':'Abdelmohaimen','الجبار':'Abdelgabbar',
+'المتكبر':'Abdelmotakabber','البارئ':'Abdelbare','المصور':'Abdelmosawer','القهار':'Abdelqahhar','الرزاق':'Abdelrazak',
+'العليم':'Abdelalim','القابض':'Abdelqabed','الباسط':'Abdelbaset','الخافض':'Abdelkhafed','الرافع':'Abdelrafe',
+'المعز':'Abdelmoez','المذل':'Abdelmozell','السميع':'Abdelsamie','البصير':'Abdelbasir','الحكم':'Abdelhakam',
+'العدل':'Abdeladl','اللطيف':'Abdallatif','الخبير':'Abdelkhabir','الحليم':'Abdelhalim','العظيم':'Abdelazim',
+'الغفور':'Abdelghafour','الشكور':'Abdelshakour','العلي':'Abdelaly','الكبير':'Abdelkebir','الحفيظ':'Abdelhafiz',
+'المقيت':'Abdelmoket','الحسيب':'Abdelhasib','الجليل':'Abdelgalil','الكريم':'Abdelkarim','الرقيب':'Abdelrakib',
+'المجيب':'Abdelmogib','الواسع':'Abdelwase','الحكيم':'Abdelhakim','الودود':'Abdelwadoud','المجيد':'Abdelmagid',
+'الباعث':'Abdelbaes','الشهيد':'Abdelshahid','الحق':'Abdelhak','الوكيل':'Abdelwakil','القوي':'Abdelqawy',
+'المتين':'Abdelmatin','الولي':'Abdelwaly','الحميد':'Abdelhamid','المحصي':'Abdelmohsy','المبدئ':'Abdelmobde',
+'المعيد':'Abdelmoeid','المحيي':'Abdelmohy','المميت':'Abdelmomit','الحي':'Abdelhay','القيوم':'Abdelqayyoum',
+'الواجد':'Abdelwaged','الماجد':'Abdelmaged','الواحد':'Abdelwahed','الصمد':'Abdelsamad','القادر':'Abdelqader',
+'المقتدر':'Abdelmoktader','المقدم':'Abdelmokaddem','المؤخر':'Abdelmoakhar','الأول':'Abdelawal','الآخر':'Abdelakhar',
+'الظاهر':'Abdelzaher','الباطن':'Abdelbaten','الوالي':'Abdelwaly','المتعالي':'Abdelmotaaly','البر':'Abdelbar',
+'التواب':'Abdeltawab','المنتقم':'Abdelmontakem','العفو':'Abdelafou','الرؤوف':'Abdelraouf','مالك':'Abdelmalek',
+'ذو':'Abdelzo','المقسط':'Abdelmokset','الجامع':'Abdelgame','الغني':'Abdelghany','المغني':'Abdelmoghny',
+'المانع':'Abdelmane','الضار':'Abdeldaar','النافع':'Abdelnafe','النور':'Abdelnour','الهادي':'Abdelhady',
+'البديع':'Abdelbadie','الباقي':'Abdelbaky','الوارث':'Abdelwareth','الرشيد':'Abdelrashid','الصبور':'Abdelsabour'};
+
+function stripDiacritics(s){return (s||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'');}
+function normAr(s){
+  return stripDiacritics(s||'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim().toLowerCase();
+}
+function cleanName(raw){
+  var s=(raw||'').toString().trim();
+  s=s.replace(/^[\s\-–—•*\d.)\]]+/,'').trim();
+  s=s.replace(/\([^)]*\)\s*$/,'').trim();
+  /* drop trailing area/specialty after a dash when name part looks complete */
+  var dash=s.split(/\s+[-–—|]\s+/);
+  if(dash.length>1 && dash[0].trim().split(/\s+/).length>=2) s=dash[0].trim();
+  s=s.replace(/^(دكتور|دكتورة|الدكتور|الدكتورة|د\.?|dr\.?|doctor)\s+/i,'').trim();
+  s=s.replace(/\s+/g,' ');
+  return s;
+}
+var LETTER={'ا':'a','ب':'b','ت':'t','ث':'th','ج':'g','ح':'h','خ':'kh','د':'d','ذ':'z','ر':'r','ز':'z','س':'s',
+'ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n',
+'ه':'a','ة':'a','و':'o','ي':'y','ى':'a','ؤ':'o','ئ':'e','ء':'','أ':'a','إ':'e','آ':'a','ٱ':'a','پ':'p','ڤ':'v','چ':'ch'};
+function translitWord(w){
+  w=stripDiacritics(w);
+  if(NAMES[w]) return NAMES[w];
+  var nw=normAr(w);
+  /* dictionary lookup on normalized spelling */
+  for(var k in NAMES){ if(normAr(k)===nw) return NAMES[k]; }
+  var out='',i,ch;
+  var word=w;
+  var prefix='';
+  if(word.length>3 && word.slice(0,2)==='ال'){ prefix='El '; word=word.slice(2); }
+  for(i=0;i<word.length;i++){
+    ch=word[i];
+    if(ch==='ّ'){ if(out) out+=out[out.length-1]; continue; }
+    if(ch==='و' && i>0 && i<word.length-1){ out+='o'; continue; }
+    if(ch==='ي' && i>0){ out+=(i===word.length-1?'y':'i'); continue; }
+    if(ch==='ا' && i>0){ out+='a'; continue; }
+    if(LETTER[ch]!==undefined) out+=LETTER[ch];
+    else if(/[A-Za-z]/.test(ch)) out+=ch;
+  }
+  out=out.replace(/aa+/g,'a').replace(/ee+/g,'e').replace(/oo+/g,'o');
+  if(!out) return '';
+  return prefix+out.charAt(0).toUpperCase()+out.slice(1);
+}
+function toEnglish(raw){
+  var s=cleanName(raw);
+  if(!s) return '';
+  if(!/[\u0600-\u06FF]/.test(s)){
+    /* already English: title-case it */
+    return s.toLowerCase().replace(/\b[a-z]/g,function(c){return c.toUpperCase();});
+  }
+  var words=s.split(/\s+/), out=[];
+  for(var i=0;i<words.length;i++){
+    var w=words[i], nw=normAr(w);
+    if((nw==='عبد'||nw==='عبدال') && i+1<words.length){
+      var nxt=words[i+1];
+      if(AFTER_ABDEL[nxt]){ out.push(AFTER_ABDEL[nxt]); i++; continue; }
+      var joined='عبد'+nxt.replace(/^ال/,'ال');
+      if(NAMES[joined]){ out.push(NAMES[joined]); i++; continue; }
+      out.push('Abdel'+translitWord(nxt.replace(/^ال/,''))); i++; continue;
+    }
+    if((nw==='ابو'||nw==='أبو') && i+1<words.length){
+      out.push('Abou '+translitWord(words[i+1])); i++; continue;
+    }
+    if(nw==='بن'||nw==='ابن'){ out.push('Ibn'); continue; }
+    if(nw==='ام' && i+1<words.length){ out.push('Om '+translitWord(words[i+1])); i++; continue; }
+    out.push(translitWord(w));
+  }
+  return out.filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+}
+/* expose for testing */
+window.__detailingAidToEnglish=toEnglish;
+window.__detailingAidDoctors=function(){return doctors.slice();};
+
+/* ----- status ----- */
+function renderStatus(){
+  if(!status) return;
+  if(doctors.length){
+    btn.textContent='⬆ Import Doctors ('+doctors.length+')';
+    status.innerHTML='<button type="button" id="clearDoctors" title="Clear imported list" aria-label="Clear imported list">×</button>';
+    var c=document.getElementById('clearDoctors');
+    if(c) c.onclick=function(e){e.preventDefault();e.stopPropagation();doctors=[];save();renderStatus();hideDrop();};
+  } else { btn.textContent='⬆ Import Doctors'; status.textContent=''; }
+}
+function save(){ try{localStorage.setItem(LS_KEY,JSON.stringify(doctors));}catch(e){} }
+renderStatus();
+
+/* ----- parsing ----- */
+var HEADER=/^(الاسم|اسم|اسم الدكتور|الدكتور|name|doctor|doctor name|full name|الطبيب)$/i;
+function addNames(list){
+  var seen={},added=0;
+  doctors.forEach(function(d){seen[normAr(d.ar||d.en)]=1;});
+  list.forEach(function(raw){
+    var ar=cleanName(raw);
+    if(!ar || ar.length<2) return;
+    if(HEADER.test(ar.trim())) return;
+    if(/^[\d\s+\-()]+$/.test(ar)) return; /* phone / number only */
+    var key=normAr(ar);
+    if(seen[key]) return;
+    var en=toEnglish(ar);
+    if(!en) return;
+    seen[key]=1; doctors.push({ar:ar,en:en}); added++;
+  });
+  doctors.sort(function(a,b){return a.en.localeCompare(b.en);});
+  save(); renderStatus();
+  return added;
+}
+function splitCsvLine(line){
+  var out=[],cur='',q=false;
+  for(var i=0;i<line.length;i++){
+    var ch=line[i];
+    if(q){ if(ch==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===','||ch===';'||ch==='\t'){ out.push(cur); cur=''; }
+    else cur+=ch;
+  }
+  out.push(cur); return out.map(function(x){return x.trim();});
+}
+function namesFromText(text){
+  var lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(function(l){return l.trim();});
+  if(!lines.length) return [];
+  var first=splitCsvLine(lines[0]);
+  var col=0, start=0;
+  for(var i=0;i<first.length;i++){
+    if(HEADER.test(first[i].trim())||/اسم|name/i.test(first[i])){ col=i; start=1; break; }
+  }
+  if(start===0 && first.length>1 && HEADER.test(first[0].trim())) start=1;
+  var names=[];
+  for(var r=start;r<lines.length;r++){
+    var cells=splitCsvLine(lines[r]);
+    var v=cells[col]!==undefined&&cells[col]!==''?cells[col]:cells[0];
+    if(v) names.push(v);
+  }
+  return names;
+}
+function namesFromJson(obj){
+  var out=[];
+  function walk(o,depth){
+    if(depth>6||o==null) return;
+    if(Array.isArray(o)){ o.forEach(function(x){walk(x,depth+1);}); return; }
+    if(typeof o==='string'){ out.push(o); return; }
+    if(typeof o==='object'){
+      var name=o.name||o.doctorName||o.doctor||o.fullName||o['الاسم']||o.title;
+      if(typeof name==='string' && name.trim()) out.push(name);
+      ['clients','doctors','data','items','list','records'].forEach(function(k){
+        if(o[k]) walk(o[k],depth+1);
+      });
+    }
+  }
+  walk(obj,0);
+  return out;
+}
+/* minimal .xlsx reader: unzip (deflate-raw) + sharedStrings + first sheet, first/name column */
+function unzipEntry(buf,name){
+  var dv=new DataView(buf), u8=new Uint8Array(buf);
+  /* find End Of Central Directory */
+  var eocd=-1;
+  for(var i=u8.length-22;i>=Math.max(0,u8.length-66000);i--){
+    if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}
+  }
+  if(eocd<0) return Promise.reject(new Error('zip'));
+  var count=dv.getUint16(eocd+10,true), off=dv.getUint32(eocd+16,true);
+  for(var n=0;n<count;n++){
+    if(dv.getUint32(off,true)!==0x02014b50) break;
+    var method=dv.getUint16(off+10,true);
+    var compSize=dv.getUint32(off+20,true);
+    var nameLen=dv.getUint16(off+28,true), extraLen=dv.getUint16(off+30,true), commentLen=dv.getUint16(off+32,true);
+    var localOff=dv.getUint32(off+42,true);
+    var fname=new TextDecoder().decode(u8.slice(off+46,off+46+nameLen));
+    if(fname===name){
+      var lNameLen=dv.getUint16(localOff+26,true), lExtraLen=dv.getUint16(localOff+28,true);
+      var dataStart=localOff+30+lNameLen+lExtraLen;
+      var comp=u8.slice(dataStart,dataStart+compSize);
+      if(method===0) return Promise.resolve(comp.buffer);
+      if(typeof DecompressionStream==='undefined') return Promise.reject(new Error('no-decompress'));
+      var ds=new DecompressionStream('deflate-raw');
+      var stream=new Blob([comp]).stream().pipeThrough(ds);
+      return new Response(stream).arrayBuffer();
+    }
+    off+=46+nameLen+extraLen+commentLen;
+  }
+  return Promise.resolve(null);
+}
+function xmlText(xml){
+  var doc=new DOMParser().parseFromString(xml,'text/xml');
+  return doc;
+}
+function namesFromXlsx(buf){
+  return Promise.all([
+    unzipEntry(buf,'xl/sharedStrings.xml').catch(function(){return null;}),
+    unzipEntry(buf,'xl/worksheets/sheet1.xml')
+  ]).then(function(parts){
+    var shared=[];
+    if(parts[0]){
+      var sdoc=xmlText(new TextDecoder().decode(parts[0]));
+      var sis=sdoc.getElementsByTagName('si');
+      for(var i=0;i<sis.length;i++){
+        var ts=sis[i].getElementsByTagName('t'), txt='';
+        for(var j=0;j<ts.length;j++) txt+=ts[j].textContent;
+        shared.push(txt);
+      }
+    }
+    if(!parts[1]) throw new Error('sheet');
+    var doc=xmlText(new TextDecoder().decode(parts[1]));
+    var rows=doc.getElementsByTagName('row'), grid=[];
+    for(var r=0;r<rows.length;r++){
+      var cells=rows[r].getElementsByTagName('c'), row={};
+      for(var c=0;c<cells.length;c++){
+        var ref=cells[c].getAttribute('r')||'';
+        var colLetters=(ref.match(/^[A-Z]+/)||['A'])[0];
+        var col=0; for(var k=0;k<colLetters.length;k++) col=col*26+(colLetters.charCodeAt(k)-64);
+        col-=1;
+        var t=cells[c].getAttribute('t');
+        var vEl=cells[c].getElementsByTagName('v')[0];
+        var isEl=cells[c].getElementsByTagName('is')[0];
+        var val='';
+        if(t==='s'&&vEl) val=shared[parseInt(vEl.textContent,10)]||'';
+        else if(isEl){ var tt=isEl.getElementsByTagName('t'); for(var m=0;m<tt.length;m++) val+=tt[m].textContent; }
+        else if(vEl) val=vEl.textContent;
+        row[col]=val.trim();
+      }
+      grid.push(row);
+    }
+    if(!grid.length) return [];
+    var nameCol=0,startRow=0;
+    var firstRow=grid[0];
+    Object.keys(firstRow).forEach(function(k){
+      if(HEADER.test((firstRow[k]||'').trim())||/اسم|name/i.test(firstRow[k]||'')){nameCol=parseInt(k,10);startRow=1;}
+    });
+    var names=[];
+    for(var r2=startRow;r2<grid.length;r2++){
+      var v=grid[r2][nameCol];
+      if(v) names.push(v);
+    }
+    return names;
+  });
+}
+
+btn.addEventListener('click',function(e){e.preventDefault();fileIn.value='';fileIn.click();});
+fileIn.addEventListener('change',function(){
+  var f=fileIn.files&&fileIn.files[0];
+  if(!f) return;
+  var ext=(f.name.split('.').pop()||'').toLowerCase();
+  function done(names){
+    if(!names||!names.length){ if(status)status.textContent='No names found in that file'; return; }
+    var added=addNames(names);
+    renderStatus();
+    if(status&&added) status.innerHTML='<span style="font-size:11px">+'+added+' new</span> '+status.innerHTML;
+    var c=document.getElementById('clearDoctors');
+    if(c) c.onclick=function(e){e.preventDefault();e.stopPropagation();doctors=[];save();renderStatus();hideDrop();};
+    input.focus();
+  }
+  function fail(){ if(status)status.textContent='Could not read that file — try .txt, .csv, .json or .xlsx'; }
+  if(ext==='xlsx'){
+    f.arrayBuffer().then(namesFromXlsx).then(done).catch(fail);
+  } else if(ext==='json'){
+    f.text().then(function(t){ done(namesFromJson(JSON.parse(t))); }).catch(fail);
+  } else {
+    f.text().then(function(t){
+      var trimmed=t.trim();
+      if(trimmed[0]==='{'||trimmed[0]==='['){
+        try{ done(namesFromJson(JSON.parse(trimmed))); return; }catch(e){}
+      }
+      done(namesFromText(t));
+    }).catch(fail);
+  }
+});
+
+/* ----- autocomplete ----- */
+var activeIdx=-1, currentMatches=[];
+function hideDrop(){ drop.hidden=true; drop.innerHTML=''; activeIdx=-1; currentMatches=[]; }
+function showDrop(){
+  var q=input.value.trim();
+  if(!doctors.length||!q){ hideDrop(); return; }
+  var nq=normAr(q), eq=q.toLowerCase();
+  currentMatches=doctors.filter(function(d){
+    return normAr(d.ar).indexOf(nq)>-1 || d.en.toLowerCase().indexOf(eq)>-1 ||
+           normAr(d.en).indexOf(nq)>-1;
+  }).slice(0,30);
+  if(!currentMatches.length){ hideDrop(); return; }
+  activeIdx=-1;
+  drop.innerHTML=currentMatches.map(function(d,i){
+    return '<button type="button" class="doc-opt" data-i="'+i+'"><span class="doc-en">'+
+      d.en.replace(/</g,'&lt;')+'</span><span class="doc-ar" dir="rtl" lang="ar">'+
+      (d.ar||'').replace(/</g,'&lt;')+'</span></button>';
+  }).join('');
+  drop.hidden=false;
+  Array.prototype.forEach.call(drop.querySelectorAll('.doc-opt'),function(el){
+    el.addEventListener('mousedown',function(e){e.preventDefault();pick(parseInt(el.getAttribute('data-i'),10));});
+    el.addEventListener('click',function(e){e.preventDefault();});
+  });
+}
+function pick(i){
+  var d=currentMatches[i]; if(!d) return;
+  input.value=d.en;
+  hideDrop();
+  input.focus();
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  hideDrop();
+}
+input.addEventListener('input',showDrop);
+input.addEventListener('focus',function(){ if(input.value.trim()) showDrop(); });
+input.addEventListener('blur',function(){ setTimeout(hideDrop,150); });
+input.addEventListener('keydown',function(e){
+  if(drop.hidden||!currentMatches.length) return;
+  var opts=drop.querySelectorAll('.doc-opt');
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    activeIdx+= (e.key==='ArrowDown'?1:-1);
+    if(activeIdx<0)activeIdx=currentMatches.length-1;
+    if(activeIdx>=currentMatches.length)activeIdx=0;
+    Array.prototype.forEach.call(opts,function(el,i){el.classList.toggle('active',i===activeIdx);});
+    if(opts[activeIdx]) opts[activeIdx].scrollIntoView({block:'nearest'});
+  } else if(e.key==='Enter'&&activeIdx>=0){
+    e.preventDefault(); pick(activeIdx);
+  } else if(e.key==='Escape'){
+    hideDrop();
+  }
+});
+document.addEventListener('click',function(e){
+  if(!drop.contains(e.target)&&e.target!==input) hideDrop();
+});
+})();
 </script>
 </body>
 </html>
